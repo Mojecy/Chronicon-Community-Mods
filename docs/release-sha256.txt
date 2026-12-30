@@ -1,0 +1,2 @@
+7d5d094a0735c7f35f849a0fa6f2aacc4c9b39f7a2422bcd1b5f8d2a98d5068f  Chronicon-Community-Mods-1.1-beta.zip
+08e777fd4e43ff8d21eef37baf3022f27d16e39bab98c8e5255fccfff7b0ed05  Chronicon-Community-DevKit-1.1-beta.zip

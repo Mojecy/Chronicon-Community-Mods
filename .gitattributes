@@ -1,0 +1,11 @@
+# Preserve the byte-exact source files from the verified developer kit.
+* -text
+README.md text eol=lf
+docs/*.md text eol=lf
+*.png binary
+*.ico binary
+*.gz binary
+*.txt -text
+*.ps1 -text
+*.cs -text
+*.manifest -text

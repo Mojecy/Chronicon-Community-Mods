@@ -1,0 +1,67 @@
+/* Bounded two-second counters. No positions, names, usernames or RGB. */
+static char *motionReport(char *p){
+#define METRIC(label,ref) do{p=field(p,label "=",ref);ref=0;}while(0)
+    METRIC("offscreen",flight.early);METRIC("staged",flight.issued);METRIC("carried",flight.served);METRIC("expired",flight.discarded);METRIC("stage_fail",flight.failed);
+    METRIC("past_due",flight.old);METRIC("prehero_max_us",flight.maxWork);METRIC("prehero_gt6100",flight.high);
+    METRIC("recorded",passStats.copied);METRIC("redraws",passStats.redraws);METRIC("scene_draws",passStats.commands);
+    METRIC("queue_control",passStats.control);METRIC("queue_fail",passStats.fail);METRIC("queue_fault",passStats.fault);
+    METRIC("cached_inputs",passStats.frozenViews);METRIC("live_inputs",passStats.liveViews);
+    METRIC("max_vb",passStats.bufferPeak);METRIC("max_draws",passStats.commandPeak);METRIC("new_cb",passStats.buffers);
+    METRIC("direct",passStats.oldPath);METRIC("switches",passStats.modeSwitch);
+    METRIC("player_moves",motionStats.actors[0]);
+    METRIC("enemy_moves",motionStats.actors[1]);
+    METRIC("pet_moves",motionStats.actors[2]);
+    METRIC("projectile_moves",motionStats.actors[3]);
+    METRIC("enemy_calls",motionStats.events[1]);
+    METRIC("pet_calls",motionStats.events[2]);
+    METRIC("projectile_calls",motionStats.events[3]);
+    METRIC("skill_calls",motionStats.events[4]);METRIC("fx_calls",motionStats.events[5]);
+    METRIC("shadow_calls",motionStats.events[6]);METRIC("aura_calls",motionStats.events[7]);METRIC("lamp_calls",motionStats.events[8]);
+    METRIC("layer_calls",motionStats.layerCalls);METRIC("sprite_calls",motionStats.nativeCalls);
+    METRIC("skill_moves",motionStats.actors[4]);METRIC("fx_moves",motionStats.actors[5]);
+    METRIC("shadow_moves",motionStats.actors[6]);METRIC("aura_moves",motionStats.actors[7]);METRIC("lamp_moves",motionStats.actors[8]);
+    METRIC("player_ok",probes.passed[0]);METRIC("enemy_ok",probes.passed[1]);METRIC("pet_ok",probes.passed[2]);
+    METRIC("projectile_ok",probes.passed[3]);METRIC("skill_ok",probes.passed[4]);METRIC("fx_ok",probes.passed[5]);
+    METRIC("shadow_ok",probes.passed[6]);METRIC("aura_ok",probes.passed[7]);METRIC("lamp_ok",probes.passed[8]);
+    METRIC("queue_ok",probes.queueOK);METRIC("direct_ok",probes.directOK);METRIC("packet_error",motionStats.reason[9]);
+    METRIC("extra_pairs",probes.extra);METRIC("extra_changed",probes.extraChanged);METRIC("moving_extra",probes.eligible);
+    METRIC("extra_ok",probes.verified);METRIC("extra_live",probes.verifiedChanged);
+    METRIC("recovery_pan",motionStats.recoveryPan);
+    METRIC("camera_only",probes.panOnly);METRIC("player_extra",probes.innerHero);METRIC("player_centre",probes.innerHeroActive);
+    METRIC("cuts",motionStats.cuts);METRIC("limited",motionStats.limited);
+    METRIC("no_link",motionStats.unlinked);METRIC("held",motionStats.unsafe);
+    METRIC("replica_ticks",motionStats.requests);METRIC("prepared",motionStats.ready);
+    METRIC("copies",motionStats.draws);METRIC("shift_draws",motionStats.shifted);
+    METRIC("transfers",motionStats.swaps);METRIC("clears",motionStats.clears);
+    METRIC("multi_rt",motionStats.reason[1]);METRIC("other_target",motionStats.reason[2]);
+    METRIC("format_error",motionStats.reason[3]);METRIC("view_error",motionStats.reason[4]);
+    METRIC("depth_error",motionStats.reason[5]);METRIC("budget",motionStats.reason[6]);
+    METRIC("no_lit_target",motionStats.reason[7]);METRIC("gpu_error",motionStats.reason[8]);
+    METRIC("pan_pairs",motionStats.samples);METRIC("pan_changes",motionStats.panChanged);
+    METRIC("pan_repeats",motionStats.still);METRIC("pan_reversals",motionStats.reverse);
+    METRIC("fractional_cam",motionStats.quantized);
+    METRIC("hud_masks",motionStats.hudMasks);METRIC("hud_draws",motionStats.hudDraws);
+    METRIC("hud_error",motionStats.hudMiss);
+    METRIC("tag_calls",tagStats.calls);METRIC("tag_batches",tagStats.batches);
+    METRIC("tag_pans",tagStats.pans);METRIC("tag_error",tagStats.errors);
+    METRIC("portal_draws",tagStats.portal);METRIC("speech_draws",tagStats.speech);
+    METRIC("dialog_draws",tagStats.dialog);METRIC("npc_draws",tagStats.npc);
+    METRIC("loot_draws",tagStats.loot);METRIC("float_draws",tagStats.number);
+    METRIC("level_draws",tagStats.level);METRIC("overhead_draws",tagStats.actor);
+    METRIC("attached_draws",tagStats.attached);METRIC("tag_layers",tagStats.runs);
+    METRIC("tag_interleaves",tagStats.groups);
+    METRIC("control_ok",probes.accepted);METRIC("control_bad",probes.rejected);
+    METRIC("mismatch_tiles",probes.rejectedTiles);METRIC("late_probe",probes.missed);
+    METRIC("inner_pairs",probes.inner);METRIC("inner_changed",probes.innerChanged);
+    METRIC("quick",diag.early);METRIC("steady",diag.steady);METRIC("late",diag.late);
+    METRIC("max_targets",mirror.peak);METRIC("incompatible",motionStats.issues[1]);
+    METRIC("no_slot",motionStats.issues[2]);METRIC("alloc_fail",motionStats.issues[3]);METRIC("same_rt",motionStats.issues[4]);
+    METRIC("bad_w",mirror.widthFault);METRIC("bad_h",mirror.heightFault);METRIC("bad_fmt",mirror.formatFault);
+    METRIC("new_textures",mirror.allocations);METRIC("watch",motionStats.watch);
+    METRIC("hero_only",motionStats.restricted);
+    METRIC("probe_pairs",probes.read);METRIC("probe_changed",probes.changed);
+    METRIC("moving_pairs",probes.motion);METRIC("moving_changed",probes.motionChanged);
+    METRIC("hero_pairs",probes.seen);METRIC("centre_changed",probes.centre);
+#undef METRIC
+    return p;
+}
