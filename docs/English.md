@@ -1,6 +1,6 @@
 # Chronicon Community Mods
 
-[**Download v1.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.1-beta) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.1-beta) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 Two optional mods for [Chronicon on Steam](https://store.steampowered.com/app/375480/Chronicon/). This unofficial beta requires **Windows x64, version 1.63.2, build 27687625**. You need your own copy of the game.
 
@@ -29,6 +29,50 @@ For other game languages, select High refresh rate alone. For Simplified Chinese
 | 3840 × 2160 | 4.5× | 36 px | 720 px |
 
 Other resolutions retain native layout scaling. This mod also uses borderless fullscreen to reduce window resizing when an IME opens.
+
+## 4K screenshots
+
+The original is on the left and the modded game is on the right. Select any image to view the **3840 × 2160** original.
+
+### Main menu
+
+Compare the mixed Chinese and Latin text in the first button, the longer multiplayer label and the version number below the FPS counter.
+
+| Original | Mods enabled |
+| :---: | :---: |
+| [![Main menu · Original](screenshots/menu-original.png)](screenshots/menu-original.png) | [![Main menu · Mods enabled](screenshots/menu-mod.png)](screenshots/menu-mod.png) |
+
+### Town
+
+Compare the names and roles above the vendors, the health and hotkey labels at bottom left, and the wider quest tracker at top right.
+
+| Original | Mods enabled |
+| :---: | :---: |
+| [![Town · Original](screenshots/town-original.png)](screenshots/town-original.png) | [![Town · Mods enabled](screenshots/town-mod.png)](screenshots/town-mod.png) |
+
+### Combat
+
+Both shots are from the Upper Temple Halls. Compare damage numbers above the enemies, the blue +16 above the player and the quest text.
+
+| Original | Mods enabled |
+| :---: | :---: |
+| [![Combat · Original](screenshots/combat-original.png)](screenshots/combat-original.png) | [![Combat · Mods enabled](screenshots/combat-mod.png)](screenshots/combat-mod.png) |
+
+### Loading screen
+
+Compare the save check and autosave warning in the center, then look at the controller and keyboard prompts along the bottom.
+
+| Original | Mods enabled |
+| :---: | :---: |
+| [![Loading screen · Original](screenshots/loading-original.png)](screenshots/loading-original.png) | [![Loading screen · Mods enabled](screenshots/loading-mod.png)](screenshots/loading-mod.png) |
+
+### Area entrance
+
+The entrance view with the mods enabled shows the area title, guard labels, quest objectives and skill hotkeys together.
+
+[![Area entrance with the mods enabled](screenshots/entrance-mod.png)](screenshots/entrance-mod.png)
+
+> Town and combat pairs show different moments in the same areas. The 60 and 160 FPS counters are instantaneous readings. Performance varies by hardware and scene.
 
 ## Restore and report issues
 
