@@ -1,20 +1,34 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.1-beta) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.1-beta) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
-为《Chronicon》提供两个可独立开关的模组。高刷新率让镜头和角色移动更连贯，简中 UI 让装备词条、任务和对白更容易阅读。安装器支持中文和英文，可以一键恢复原版。
+高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。
 
 > **适用范围**　[Steam 版 Chronicon](https://store.steampowered.com/app/375480/Chronicon/) · Windows x64 · 1.63.2 · Build 27687625
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
-![安装器，可独立选择高刷新率和中文界面美化](docs/installer-zh.png)
+## v1.2.1 更新
+
+- **状态层数归位**。修复高清小号数字跑到屏幕上方的问题。层数显示在对应状态图标上，保留正常战斗飘字。
+- **移动时台词跟随说话者**。高刷补帧时，头顶气泡和文字与角色使用同一份位移，避免边走边说时抖动。
+- **战斗特效减光**。与上次公开发布的 1.1 版相比，新增自身和召唤物两组独立档位。该功能仍在测试中。
+
+![中英文安装器，示例选择自身 50%、召唤物 25%](docs/installer-zh.png)
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.1-beta.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.1-beta.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 勾选所需组件，点击 **应用更改**。验证完成后从 Steam 启动游戏。社区 1.0 Beta 用户可保留备份直接升级，其他修改相同文件的补丁请先恢复原版。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。社区版 1.0、1.1 和 1.2 用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+
+## 战斗特效减光
+
+数值表示支持的技能图层保留多少透明度。想保留自己的枪火，只压低无人机的闪光，可以先试 **自身 100%、召唤物 25%**。想同时压低枪火，可改为图中的 **50% / 25%**。两项均为 100% 时关闭减光。
+
+只调整能确认归属的部分友方弹道、开火图层、爆炸及技能光圈。敌方预警和来源不明的效果保留原绘制参数。部分无人机的炮管会跟开火闪光一起变淡。尚未逐技能实机验证，若发现预警变化，请关闭减光并反馈。
+
+**舒适预设** 单独修改全局闪光、震屏、泛光和热浪设置，可能影响敌我双方的光晕。只需调节友方特效时请保持关闭。
 
 ## 高刷新率
 
@@ -22,7 +36,7 @@
 
 游戏逻辑维持每秒 60 次更新。镜头、角色和可跟踪物件的位置会在两次更新之间插值。NPC 名牌、守卫喊话和季节活动入口文字随镜头移动。精灵动作保留原动画帧。失焦、分屏、关闭垂直同步或刷新率超出范围时，恢复原版输出。
 
-**240 Hz 为实验性支持。** 两轮 4K 离屏测试平均每秒提交 240.01 和 239.99 张画面，密集场景记录到的最长提交间隔为 11.356 毫秒。尚未在 240 Hz 显示器上验证实际输出。超过 180 Hz 可能增加 CPU 占用，卡顿时可尝试 144 或 165 Hz。[查看测试方法与结果](TESTS.md)
+**240 Hz 为实验性支持。** 本版已在 4K 离屏场景检查 120、144、160、165 和 240 Hz 的角色与台词位置。实际显示器输出和密集战斗仍需实机验证。[查看测试记录](TESTS.md)
 
 ## 简体中文界面
 
@@ -38,7 +52,7 @@
 
 ## 4K 实机对比
 
-左侧为原版，右侧为启用模组后的画面。点击任意截图查看 **3840 × 2160** 原图。
+下方沿用 1.1 版的实机截图，展示简中 UI 的变化。左侧为原版，右侧为启用模组后的画面。点击任意截图查看 **3840 × 2160** 原图。
 
 ### 主菜单
 
@@ -82,7 +96,7 @@
 
 ## 卸载和反馈
 
-退出游戏，打开安装器，点击 **恢复原版**。游戏更新前也建议先恢复。安装器在游戏目录下保留 `ChroniconModBackup-27687625`，请保留其中的两份原始文件。安装器不读写角色存档。
+退出游戏，打开安装器，点击 **恢复原版**。游戏更新前也建议先恢复。安装器在游戏目录下保留 `ChroniconModBackup-27687625`，请保留其中的两份原始文件。安装器不读写角色存档。若另行启用过舒适预设，请再点 **还原设置**。
 
 - 安装、恢复或校验失败时，请先看[完整说明](README-zh.txt)。
 - [提交问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new)时请附分辨率、刷新率、显卡、游戏版本和复现步骤。高刷问题可附备份目录里 `Motion.log` 对应时段的几行。请隐去个人信息，勿上传游戏文件、存档或整个备份目录。

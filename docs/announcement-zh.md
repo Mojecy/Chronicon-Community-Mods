@@ -1,10 +1,16 @@
-# 【Chronicon】跑图更顺，中文更清楚｜高刷新率与简中 UI 美化 v1.1 Beta
+# 《Chronicon》社区补丁 v1.2.1 Beta｜无人机特效可以单独调暗了
 
-[下载玩家安装包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip) · [安装与设置](#安装与设置) · [四组对比](#4k-实机对比)
+[下载玩家安装包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip) · [安装与设置](#安装与设置) · [四组对比](#4k-实机对比)
 
-用高刷屏玩《Chronicon》时，我一直想解决两个问题。一个是跑图时镜头跟着人物一格一格地跳，另一个是高分辨率下看装备、读对白太费眼。
+玩机械师时，想看清自己的枪火，又觉得无人机闪光太亮？打开 **战斗特效减光**，先把自身设为 100%，召唤物设为 25%。如果自己的枪口也晃眼，可以试试下图的 50% / 25%。
 
-这次把两个改动做进了同一个中英文安装器。**高刷新率和简中 UI 可以单独开，也可以一起用。**
+![安装器示例，分别调节自身和召唤物的特效](installer-zh.png)
+
+这项功能只调整能识别来源的部分友方特效，保留敌方预警和来源不明的效果。部分无人机的炮管和枪口闪光在同一层，会一起变淡。全局舒适预设会影响双方的光晕，只想减弱友方特效时请保持关闭。
+
+**还修了两处文字问题。** 原先偶尔飘到屏幕上方的小数字是状态层数，现在回到了对应图标上。边走边说话时，气泡底板和文字会跟着说话者一起移动。两项修复已通过离线验证，欢迎反馈实机表现。
+
+以下沿用 1.1 版的实机截图，展示简中界面的布局和字号。
 
 **高刷新率**支持 120–240 Hz。游戏逻辑保持每秒 60 次更新，镜头、角色和部分场景物件在两次更新之间补上移动位置。跑图时，NPC 名牌、守卫喊话和季节活动文字也会跟随镜头。原有精灵动作保留原动画帧。
 
@@ -56,19 +62,19 @@
 
 适用于 **Steam Windows 64 位版 1.63.2，Build 27687625**。这是非官方社区模组，需要自备游戏。
 
-- [下载玩家安装包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip)
-- [GitHub 项目主页](https://github.com/Mojecy/Chronicon-Community-Mods) · [版本说明与校验值](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.1-beta)
+- [下载玩家安装包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip)
+- [GitHub 项目主页](https://github.com/Mojecy/Chronicon-Community-Mods) · [版本说明与校验值](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.1-beta)
 
 退出游戏，解压玩家包，运行 `ChroniconMods.exe`。核对游戏目录，勾选组件，点「应用更改」，完成后从 Steam 启动。安装器未签名，运行前请核对下载包的 SHA-256。
 
 - **开高刷**　系统选 120–240 Hz，游戏内打开垂直同步，使用单人单视角。
 - **开简中 UI**　游戏语言选简体中文，把「HUD尺寸(自适应)」「物品栏尺寸(自适应)」「杂项文本尺寸」都调到 **4 倍**。模组会按分辨率调整实际大小。
-- **想恢复原版**　退出游戏，在安装器点「恢复原版」。请保留游戏目录下的原版备份。安装器不改角色存档。
+- **想恢复原版**　退出游戏，在安装器点「恢复原版」。请保留游戏目录下的原版备份。安装器不改角色存档。启用过舒适预设的话，请单独点「还原设置」。
 
-社区 1.0 Beta 可以直接升级。若其他补丁改过游戏主程序或 `data.win`，请先用原工具还原。
+社区版 1.0、1.1 或 1.2 用户保留原备份和组件选择，点「应用更改」即可升级。若其他补丁改过游戏主程序或 `data.win`，请先用原工具还原。
 
-**240 Hz 目前属于实验性支持。** 两轮 4K 离屏测试平均每秒提交约 240 张画面，密集场景的帧间隔仍有波动。还没有在 240 Hz 实体屏上验证，欢迎高刷屏玩家试试。
+**240 Hz 为实验性支持。** 台词跟随测试覆盖了 120、144、160、165 和 240 Hz 的 4K 离屏场景，实际屏幕输出仍需实机确认。
 
 ## 反馈
 
-如果遇到文字重叠、鼠标点不准或移动不流畅，欢迎到 [GitHub Issues](https://github.com/Mojecy/Chronicon-Community-Mods/issues) 留下分辨率、刷新率、显卡和复现步骤。尤其想听听 1080p 和 2K 玩家对字号、背包大小的感受。
+如果遇到文字重叠、台词抖动或怪物预警变化，请在 [GitHub Issues](https://github.com/Mojecy/Chronicon-Community-Mods/issues) 留下地图、技能、分辨率、刷新率和两个减光档位。请勿上传存档或游戏文件。

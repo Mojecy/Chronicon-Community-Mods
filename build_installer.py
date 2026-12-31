@@ -12,8 +12,8 @@ def build():
           '/resource:FONT-NOTICES.txt,FONT-NOTICES.txt']
     if (HERE/'installer/Community.ico').is_file():
         opts+=[r'/win32icon:installer\Community.ico']
-    opts+=[f'/resource:pieces\\{name}.gz,{name}.gz' for name in ('atlas','motion','ui','both')]
-    sources=[Path('installer')/(s+'.cs') for s in ('Catalog','Patch','Program','Window')]
+    opts+=[f'/resource:pieces\\{name}.gz,{name}.gz' for name in ('atlas','motion','ui','both','fx0','fx1','fx2','fx3')]
+    sources=sorted(Path('installer')/s.name for s in (HERE/'installer').glob('*.cs'))
     subprocess.run([csc,*opts,*sources],cwd=HERE,check=True)
     out=HERE/'stage/ChroniconMods.exe'
     print(out.name, out.stat().st_size, hashlib.sha256(out.read_bytes()).hexdigest())

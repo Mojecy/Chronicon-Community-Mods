@@ -14,12 +14,17 @@ mode=parser.add_mutually_exclusive_group()
 mode.add_argument('--fps',action='store_true',help='Link high-refresh rendering to a clean game executable')
 mode.add_argument('--ui',action='store_true',help='Link only the UI to the UI intermediate')
 parser.add_argument('input',type=Path,nargs='?',help='Local game executable for --fps, or local UI intermediate')
+mode.add_argument('--fxalone',action='store_true',help='FX on a clean game without UI or motion')
+parser.add_argument('--fx',action='store_true',help='Include friendly effects in the chosen build')
 args=parser.parse_args()
-uiOnly=args.ui
-fpsOnly=args.fps
+uiOnly=args.ui or args.fxalone
+fpsOnly=args.fps or args.fxalone
+basic=(0 if uiOnly else 1)+(0 if fpsOnly else 2)
+usefx=args.fx or args.fxalone
 if fpsOnly and args.input is None:parser.error('--fps requires the path to an unmodified Chronicon.exe')
 game=args.input or here.parent/'Chronicon.exe'
 suffix='FPS' if fpsOnly else 'UI' if uiOnly else ''
+if usefx:suffix='Fx'+str(basic)
 output=here/('Chronicon'+suffix+'.exe')
 mapping=here/('map'+suffix+'.json')
 for dest in (output,mapping):
@@ -32,7 +37,7 @@ if sha(src)!=expected:parser.error('Input hash mismatch. Check the game build an
 pe=pefile.PE(data=src,fast_load=True)
 pe.parse_data_directories(directories=[1,6])
 B=pe.OPTIONAL_HEADER.ImageBase
-coff=(here/('ui.obj' if uiOnly else 'camera.obj')).read_bytes()
+coff=(here/(f'fx{1 if basic&1 else basic}.obj' if usefx else 'ui.obj' if uiOnly else 'camera.obj')).read_bytes()
 codeName=b'.uitext' if uiOnly else b'.cam160'
 varsName=b'.uidata' if uiOnly else b'.camdat'
 def get(fmt,off):return struct.unpack_from('<'+fmt,coff,off)
@@ -81,9 +86,12 @@ bss=sections[3]=roundUp(v+size,4096)
 target={'plainSprite':0x29874f0,'extendedSprite':0x298a3f0,'layerEvent':0x2a91b90,'drawShadow':0x28fd650,'actorAura':0x14e030,'getGuiWidth':0x2a8ae50,'getGuiHeight':0x2a8adb0,'panelAlpha':0x2930880,'plusValue':0x118d70,'drawPart':0x2933f60,'eventPerform':0x290b2f0,'dispatch':0x28c0600,'lightingDraw':0xffc910,'drawBar':0xa692b0,'playerDraw':0x16f4b80,'drawScene':0x2a84190,'flushBatch':0x2aa0f70,'drawGUI':0xa08840,'nativePresent':0x2a3f9f0,'checkPresent':0x2a3f430}
 imports={'__imp_'+e.name.decode():e.address-B for dll in pe.DIRECTORY_ENTRY_IMPORT if dll.dll.lower() in [b'kernel32.dll',b'user32.dll'] for e in dll.imports if e.name}
 from label_sites import SITES
+from speech_sites import SITES as SPEECH_SITES
+SITES = (*SITES, *SPEECH_SITES)
 for at,dest,old,new,argc,prefix in SITES:
  assert target.setdefault(old,dest)==dest
 target.update(imports)
+if usefx:target.update(fxNativeSprite=0x29870b0,fxBeginWith=0x28c0dd0)
 symbols={}
 named={}
 i=0
@@ -144,7 +152,26 @@ for at in (0x1012c5a,0x101362b,0x1013ffb,0x10149ee):
  assert at-29+struct.unpack_from('<i',src,off-33)[0]==0x3a163d8
  assert src[off-25:off-19]==bytes.fromhex('41b906000000')
  assert src[off-7:off]==bytes.fromhex('488b8d20040000')
- if not uiOnly:put(off,call(named['sampleLamp']))
+ if usefx and at in (0x1013ffb,0x10149ee):put(off,call(named['fxLamp']))
+ elif not uiOnly:put(off,call(named['sampleLamp']))
+if usefx:
+ from fx_sites import EXTENDED
+ for at in EXTENDED:
+  off=pe.get_offset_from_rva(at)
+  assert src[off:off+5]==call(target['drawShadow'])
+  put(off,call(named['fxSprite']))
+ # Only the native submission inside draw_self, with its current instance set.
+ at=0x28fd565
+ off=pe.get_offset_from_rva(at)
+ assert pe.get_data(0x28fd50c,7)==bytes.fromhex('48891d357f1b01')
+ assert src[off:off+5]==call(target['fxNativeSprite'])
+ put(off,call(named['fxSelf']))
+ # Record the identity of the single object created by explosionCreate.
+ at=0x8df4e9
+ off=pe.get_offset_from_rva(at)
+ assert pe.get_data(0x8df47e,10)==bytes.fromhex('48b8eb01000000000001')
+ assert src[off:off+5]==call(target['fxBeginWith'])
+ put(off,call(named['fxExplosion']))
 # Draw 77 first clears each intermediate surface, even on reuse.
 for at in (0x2813808,0x2814086,0x281476e,0x2814c8b,0x281593c):
  off=pe.get_offset_from_rva(at)
@@ -161,6 +188,11 @@ if not uiOnly:put(off,call(named['samplePrimitive'])+b'\x90')
 # All changes to font metrics, controls, colours and dialogue are confined
 # to UI builds. The FPS-only path retains the original UI instruction bytes.
 if not fpsOnly:
+ # Keep buff stack labels at the icon, even with quarter-scale HD digits.
+ from glyph_y import GLYPH_RVA, ORIGINAL, CORRECTED
+ off=pe.get_offset_from_rva(GLYPH_RVA)
+ assert src[off:off+len(ORIGINAL)]==ORIGINAL
+ put(off,CORRECTED)
  # Measure, left-aligned draw and centred draw must make the same break.
  # r9 carries the verified local width instead of the literal argc=2. The
  # wrapper restores argc before forwarding the six original arguments.

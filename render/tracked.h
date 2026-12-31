@@ -8,12 +8,12 @@ extern void *actorAura(void*,void*,void*,int,void*);
 enum { SIMPLE=1, SPECIAL=2, DEPTH=3, LAYER=4, SHADOW=6, AURA=7, LAMP=8 };
 typedef struct {
     Shift motion;
-    unsigned prev,group;
+    unsigned prev,group,id;
     uintptr_t key;
 } Scope;
-// Only a numeric key and the already accepted body translation survive
-// until the end of the same tick. No GUI instance is dereferenced here.
-static struct {uintptr_t key[80];Shift shift[80];unsigned total;} motionLabels;
+// Tags use the drawing object's identity. Speech uses its parent's numeric
+// instance ID. Only accepted body shifts from this tick may move either.
+static struct {uintptr_t key[80];unsigned id[80];Shift shift[80],hero;unsigned total;} motionLabels;
 static unsigned modeMask;
 static int beginObject(void *a,int source,Scope *q){
     if(!a||!insideView||!valid||mirror.shift||!gpu.owner)return 0;
@@ -45,7 +45,7 @@ static int beginObject(void *a,int source,Scope *q){
     if(group==LAMP&&(!mirror.queued||mirror.primary))return 0;
     flushBatch();
     if(mirror.failed)return 0;
-    q->key=(uintptr_t)a;q->prev=mirror.shifted;q->group=group;
+    q->key=(uintptr_t)a;q->id=id;q->prev=mirror.shifted;q->group=group;
     mirror.shift=&q->motion;mirror.lighting=group==LAMP;
     return 1;
 }
@@ -57,6 +57,7 @@ static void endObject(Scope *q){
         if((q->group==1||q->group==2)&&motionLabels.total<80){
             unsigned j=motionLabels.total++;
             motionLabels.key[j]=q->key;
+            motionLabels.id[j]=q->id;
             motionLabels.shift[j]=q->motion;
         }
         changes++;motionStats.actors[q->group]++;

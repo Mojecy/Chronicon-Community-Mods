@@ -77,7 +77,7 @@ static ID3D11PixelShader *playerPS,*gamePS;
 static ID3D11ShaderResourceView *sprite,*rawView,*worldView;
 static ID3D11ShaderResourceView *tagBacking;
 static ID3D11BlendState *tagBlend;
-static unsigned npcCalls,portalCalls,speechCalls;
+static unsigned npcCalls,portalCalls,speechCalls,speakerCalls;
 static int stressTags;
 static ID3D11RenderTargetView *surfaceView;
 static UiValue vx,vy,scale,*av[3]={&vx,&vy,&scale};
@@ -102,7 +102,10 @@ static ID3D11BlendState *blending;
 #undef OK
 static UiValue clearColour,clearAlpha,*clearArgs[2]={&clearColour,&clearAlpha};
 UiValue *dispatch(void*a,void*b,UiValue*out,int n,unsigned fn,UiValue**v){
-    if(n==6){
+    if(n==1){
+        assert(fn==77&&a==&speechCalls&&b==&hudCalls&&v&&v[0]);
+        ++speakerCalls;out->real=1;
+    }else if(n==6){
         assert(fn==105&&a==subject&&v==clearArgs&&b==&sceneCalls);
         lampDraws++;
         if(testPose.active)drawMark(8);else prim(921,490,110,72,1,sprite,playerPS);
@@ -145,7 +148,7 @@ void *actorAura(void *a,void *b,void *out,int n,void *argv){
     if(testPose.active)drawMark(7);else prim(1770,981,24,24,1,sprite,playerPS);auraDraws++;return out;
 }
 void *playerDraw(void *a,void *b,void *out,int count,void *argv){
-    assert(a==&sceneCalls&&b==&playerCalls&&count==3&&argv==av);
+    assert(a==subject&&b==&playerCalls&&count==3&&argv==av);
     playerCalls++;
     if(gpu.painting&&gpu.vs){
         if(testPose.active)drawMark(0);else prim(1840,990,150,179,1,sprite,playerPS);
@@ -182,6 +185,16 @@ void *drawPortal(void *a,void *b,void *out,int count,void *argv){
     ID3D11DeviceContext_OMSetBlendState(CTX,NULL,NULL,~0u);
     return out;
 }
+static void fixtureSpeaker(unsigned id,unsigned kind){
+    UiValue owner={0},result={0},*args[]={&owner};
+    unsigned before=speakerCalls;
+    owner.kind=kind;
+    if(!kind)owner.real=id;
+    else if(kind==15)*(uint64_t*)&owner=0x0400000100000000ull|id;
+    else owner.number=(int)id;
+    assert(speechOwner(&speechCalls,&hudCalls,&result,1,77,args)==&result);
+    assert(result.real==1&&speakerCalls==before+1&&speakerId(&owner)==id);
+}
 void *drawSpeech(void *a,void *b,void *out,int count,void *argv){
     assert(a==&sceneCalls&&b==&hudCalls&&out==&speechCalls&&!count&&!argv);
     ++speechCalls;
@@ -189,6 +202,14 @@ void *drawSpeech(void *a,void *b,void *out,int count,void *argv){
     int y=(int)((testPose.active?310:83)-cam.y)*6;
     ID3D11DeviceContext_OMSetBlendState(CTX,tagBlend,NULL,~0u);
     if(testPose.active){
+        // One script draws two rows on the hero, an independent speaker,
+        // then a stationary speaker. All four common ID encodings occur.
+        fixtureSpeaker(111111,testPose.step%2?15:0);
+        tagLine(sourceX(20),sourceY(20),36,24,3);
+        tagLine(sourceX(21),sourceY(21),36,24,2);
+        fixtureSpeaker(111000,testPose.step%2?7:10);
+        tagLine(sourceX(22),rowY(22,testPose.step),36,24,3);
+        fixtureSpeaker(155555,15);
         tagLine(x-18,y,36,24,3);
         tagLine(x-18,y+48,36,24,2);
     }else{
@@ -218,8 +239,8 @@ void *drawNameTag(void *a,void *b,void *out,int count,void *argv){
 }
 void drawScene(void *a,float w,float h){
     assert(a==&sceneCalls);sceneCalls++;
+    *(int*)(subject+0x74)=1;*(int*)(subject+0xb8)=699;*(int*)(subject+0xb4)=111111;
     if(rich){
-        *(int*)(subject+0x74)=1;*(int*)(subject+0xb8)=699;*(int*)(subject+0xb4)=111111;
         *(float*)(subject+0xec)=vx.real;*(float*)(subject+0xf0)=vy.real;
         ID3D11DeviceContext_OMSetRenderTargets(CTX,1,&lm,NULL);
         float bg[4]={.11f,.14f,.16f,1};
@@ -240,7 +261,7 @@ void drawScene(void *a,float w,float h){
         assert(sampleShadow(subject,17,0,(float)vx.real,(float)vy.real,1,1,0,0xffffff,1)==17);
         assert(sampleAura(subject,&sceneCalls,&scale,1,av)==&scale);
     }
-    for(int j=0;j<copies;j++)assert(samplePlayer(a,&playerCalls,&nativeCalls,3,av)==&nativeCalls);
+    for(int j=0;j<copies;j++)assert(samplePlayer(subject,&playerCalls,&nativeCalls,3,av)==&nativeCalls);
     for(int j=0;j<extras;j++){
         BYTE *o=fixtures[j];
         *(int*)(o+0x74)=1;*(int*)(o+0xb8)=j%3==0?104:j%3==1?651:885;
@@ -249,7 +270,7 @@ void drawScene(void *a,float w,float h){
         *(float*)(o+0xf0)=vy.real-140+(j*35)%283;
         if(testPose.active){
             *(float*)(o+0xec)=320+testPose.world[testPose.step][j+1];
-            *(float*)(o+0xf0)=180;
+            *(float*)(o+0xf0)=180+(j==0?2*testPose.cameraY[testPose.step]:0);
         }
         if(!rich||j%7<3){assert(sampleInstance(o,&sceneCalls,8,0)==1);}
         else if(j%7<=4){

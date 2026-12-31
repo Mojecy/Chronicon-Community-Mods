@@ -66,7 +66,14 @@ void *samplePlayer(void *a,void *b,void *out,int count,void *argv){
         const UiValue *const *values=(const UiValue *const*)argv;
         double x=coordinate(values[0]),y=coordinate(values[1]);
         if(!(magnitude(x)<10000000&&magnitude(y)<10000000))unsafeStep=1;
-        else move=startShift(&protagonist,(uintptr_t)a,0,699,0,x,y,&shift);
+        else{
+            // obj_player Draw's live self. Keep the ID for speech, never a
+            // reference to a script value or a deferred instance lookup.
+            const BYTE *raw=(const BYTE*)a;
+            unsigned id=(uintptr_t)a>=65536 && *(const unsigned*)(raw+0x74)==1 &&
+                *(const unsigned*)(raw+0xb8)==699 ? *(const unsigned*)(raw+0xb4) : 0;
+            move=startShift(&protagonist,(uintptr_t)a,id,699,0,x,y,&shift);
+        }
     }else unsafeStep=1;
     if(have&&!unsafeStep&&path.enabled)beforePlayer();
     if(move)mirror.shift=&shift;
@@ -78,7 +85,10 @@ void *samplePlayer(void *a,void *b,void *out,int count,void *argv){
     }
     mirror.shift=outer;
     if(move){
-        if(mirror.shifted>old){heroMotion=1;modeMask|=1;changes++;motionStats.actors[0]++;}
+        if(mirror.shifted>old){
+            motionLabels.hero=shift;
+            heroMotion=1;modeMask|=1;changes++;motionStats.actors[0]++;
+        }
         else unsafeStep=1;
     }
     return r;

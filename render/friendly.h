@@ -1,0 +1,109 @@
+/* Synchronous graphics adapters only. No writes to any game instance,
+   palette, simulation state or graphics state. Forward each call once. */
+#include "fx_kinds.h"
+extern BYTE drawShadow(void*,int,float,float,float,float,float,float,UINT,float);
+extern void fxNativeSprite(void*,float,float,float,float,float,float,UINT,float);
+extern int fxBeginWith(void*,void**,void**,void*);
+#ifndef FX_FIXTURE
+const volatile BYTE fxLevels[12]={'C','H','R','V','F','X','1','2',100,100,0xaa,0x55};
+#endif
+typedef struct { const void *instance; UINT id; BYTE channel; } FxFlash;
+static FxFlash fxFlash[512];
+
+static unsigned fxChannel(const void *p, int sprite) {
+    if(!p || fxoWord(p,0x74)!=1)return 0;
+    UINT k=fxoWord(p,0xb8);
+    if(k>=1480)return 0;
+    if(k==491){
+        UINT id=fxoWord(p,0xb4);
+        const FxFlash *f=fxFlash+(id&511u);
+        return f->instance==p && f->id==id ? f->channel : 0;
+    }
+    unsigned cls=fxKinds[k];
+    if(!cls){
+        /* Turrets: only the direct muzzle layer while firing. */
+        if(!fxMuzzle[k] || sprite!=(int)fxMuzzle[k])return 0;
+        cls=2;
+    }
+    int owner=fxOwner(p);
+    if(owner!=1 && owner!=2)return 0;
+    return cls==2 ? 2 : (unsigned)owner;
+}
+static unsigned fxPct(unsigned channel) {
+    if(channel!=1 && channel!=2)return 100;
+    unsigned v=fxLevels[7+channel];
+    return v==25 || v==50 || v==75 ? v : 100;
+}
+static float fxFade(const void *p,int sprite,float alpha) {
+    unsigned pct=fxPct(fxChannel(p,sprite));
+    return pct==100 || !(alpha>0.f && alpha<=1.f) ? alpha : alpha*((float)pct*.01f);
+}
+BYTE fxSprite(void *p,int sprite,float frame,float x,float y,float sx,float sy,float angle,UINT colour,float alpha){
+    return drawShadow(p,sprite,frame,x,y,sx,sy,angle,colour,fxFade(p,sprite,alpha));
+}
+void fxSelf(void *sprite,float frame,float x,float y,float sx,float sy,float angle,UINT colour,float alpha){
+    const void *p=fxoPtr(image(),0x3ab5448);
+    if(p && fxoWord(p,0x74)==1){
+        UINT k=fxoWord(p,0xb8);
+        if(k==491 || k==290 || k==849 || k==997 || k==1151 || k==1386)
+            alpha=fxFade(p,-1,alpha);
+    }
+    fxNativeSprite(sprite,frame,x,y,sx,sy,angle,colour,alpha);
+}
+/* Only observe the stock 'with (instance_create(..., obj_explosion))'
+   transition. A collision discards the old association. Never traverse
+   a cached pointer, and explicitly invalidate the slot for hostile FX. */
+int fxExplosion(void *state,void **current,void **other,void *result){
+    unsigned channel=0;
+    if(current && *current && fxoWord(*current,0x74)==1 && fxoWord(*current,0xb8)!=491)
+        channel=fxChannel(*current,-1);
+    int count=fxBeginWith(state,current,other,result);
+    if(count==1 && current && fxoLive(*current) && fxoWord(*current,0xb8)==491){
+        UINT id=fxoWord(*current,0xb4);
+        FxFlash *f=fxFlash+(id&511u);
+        f->channel=(BYTE)channel;
+        f->id=id;
+        f->instance=*current;
+    }
+    return count;
+}
+static int fxColour(const UiValue *src,UiValue *dst,unsigned pct){
+    if(!src || src->flags)return 0;
+    unsigned kind=src->kind&0xffffffu;
+    UINT c;
+    if(!kind){
+        if(!(src->real>=0. && src->real<=16777215.))return 0;
+        c=(UINT)src->real;
+        if(src->real!=(double)c)return 0;
+    }else if(kind==7){
+        c=(UINT)src->number;
+        if(c>0xffffffu)return 0;
+    }else return 0;
+    if(!c)return 0;
+    /* Keep at least 62.5% of a spell lamp so the terrain stays legible.
+       Preserve hue, gradient edge, radius and duration. */
+    unsigned scale=100+pct;
+    UINT rgb=(((c&255)*scale+100)/200)
+            |(((((c>>8)&255)*scale+100)/200)<<8)
+            |(((((c>>16)&255)*scale+100)/200)<<16);
+    *dst=*src;
+    if(!kind)dst->real=(double)rgb;
+    else dst->number=(int)rgb;
+    return 1;
+}
+UiValue *fxLamp(void *p,void *other,UiValue *out,int count,unsigned fn,UiValue **argv){
+    UiValue *local[6], colour;
+    if(count==6 && argv){
+        unsigned pct=fxPct(fxChannel(p,-1));
+        if(pct<100 && fxColour(argv[3],&colour,pct)){
+            for(int i=0;i<6;i++)local[i]=argv[i];
+            local[3]=&colour;
+            argv=local;
+        }
+    }
+#if FX_BASIC & 1
+    return sampleLamp(p,other,out,count,fn,argv);
+#else
+    return dispatch(p,other,out,count,fn,argv);
+#endif
+}

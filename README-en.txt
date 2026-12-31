@@ -1,5 +1,9 @@
-﻿Chronicon Community Mods  /  1.1 beta
-High refresh rate  +  Simplified Chinese UI
+﻿Chronicon Community Mods  /  1.2.1 beta
+Combat effects  +  High refresh rate  +  Simplified Chinese UI
+
+Fixes
+  The UI now draws stack counts on their status icons. Combat text is preserved.
+  Speech bubbles and their text follow individual speakers at high refresh rates.
 
 Requirements
   Steam for Windows x64, game version 1.63.2, build 27687625.
@@ -9,16 +13,43 @@ Requirements
 
 Installation
   1. Close the game and wait for Steam downloads to finish. If upgrading from
-     community 1.0 beta, keep its backups. For any other patch, restore the
+     community 1.0, 1.1 or 1.2, keep the backups. For any other patch, restore the
      original files using the tool that installed it.
   2. Extract the ZIP and open ChroniconMods.exe. Check the detected location.
      If necessary, browse to the folder containing Chronicon.exe and data.win.
-  3. Once verified, toggle the mods you want and click Apply changes, even
-     when upgrading from 1.0. Wait for verification to finish and start the
+  3. Check your selections and click Apply changes when prompted to upgrade.
+     Wait for verification to finish and start the
      game from Steam. To change mods later,
      close the game, choose the new combination and apply again.
   4. Click Restore original to uninstall. Restore before a game update, a
      Steam file verification or a switch to another mod where possible.
+
+Combat effects (experimental, designed for solo play)
+  Keep any existing mods selected. Enable Combat effects, set Player and
+  Summons separately, then click Apply changes. Restart through Steam.
+  Both default to 50% when first enabled. Try Player 50% and Summons 25%
+  for a Mechanist, or 100% and 25% to keep your own shots unchanged.
+  Each percentage multiplies the original opacity of eligible sprites.
+  Use 100% on both rows to remove dimming while keeping other selections.
+
+  Selected projectiles, firing layers, explosions and local spell lights
+  require a known friendly caster. All local players share the Player level.
+  Some muzzle flashes share their sprite with the firing barrel. The body
+  and idle barrel stay visible. Spell lamps retain at least 62.5% of their
+  central RGB intensity. Ambient light, target circles, actor lamps, shared
+  particles, hostile attacks and unclear sources retain stock parameters.
+  Some effects can still look bright. Offline testing only. If you see any
+  warning change, disable this component and apply. Report the map, enemy,
+  skill, percentages and preset state.
+
+Optional comfort preset
+  Leave this off for selective dimming only. The preset limits flashes
+  globally and disables shake, bloom and heat. It can change how hostile
+  glows look. It leaves particle intensity and ambient brightness alone.
+  Confirmation applies it separately to %LOCALAPPDATA%\Chronicon\options.cfg.
+  ChroniconComfort-v1.bak stores the four old values alongside that file.
+  Use Undo preset separately from Restore original. Later manual edits
+  to those options are retained.
 
 Choosing mods
   High refresh rate works independently of the UI mod and keeps data.win intact.
@@ -37,7 +68,7 @@ Choosing mods
   Simplified Chinese UI adjusts fonts and layout in menus, quests, item cards
   and dialogue. Choose Simplified Chinese in game. Set HUD Max Scale,
   Inventory Max Scale and Misc. Text Scale (dialogue) to 4× EACH. Tooltip/Card
-  Max Scale is separate. The installer leaves preferences untouched.
+  Max Scale is separate. The UI component leaves preferences untouched.
   Lower values keep manual scaling for that setting.
 
       Game resolution    Panel scale    Target body text    Quest panel
@@ -51,7 +82,7 @@ Choosing mods
   avoid shrinking when the IME opens. This component alone keeps native
   frame timing. For other languages, enable High refresh rate alone.
 
-  Both switches can be enabled together. Only selected components stay active.
+  All three mods work together. Only selected components stay active.
 
 Backups and recovery
   Keep about 1 GB free. The installer builds patched files locally from your

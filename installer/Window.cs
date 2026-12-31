@@ -11,7 +11,7 @@ namespace ChroniconCommunity
 {
     public sealed class ModWindow : Form
     {
-        private const int W = 776, H = 622;
+        private const int W = 864, H = 612;
         private static readonly Color Ink = Hex(0x101521), Paper = Hex(0xf7f5ef), Dim = Hex(0xb0bed2),
             Gold = Hex(0xf4d698), Rule = Hex(0x334159), Surface = Hex(0x1b2436), Field = Hex(0x0b101c),
             Mint = Hex(0x82d9bc), Amber = Hex(0xf4bf84), Disabled = Hex(0x8390a7);
@@ -20,8 +20,12 @@ namespace ChroniconCommunity
         private string T(string cn, string en) { return zh ? cn : en; }
         private readonly float z;
         private readonly TextBox path;
-        private readonly ActionButton language, browse, check, details, restore, apply;
-        private readonly Module motion, ui;
+        private readonly ActionButton language, browse, check, details, restore, apply, comfort, guide;
+        private readonly Module motion, ui, effects;
+        private readonly LevelButton[] levels = new LevelButton[8];
+        private int player = 50, summon = 50;
+        private bool preset, changingPreset;
+        private string presetWarning = "";
         private readonly ToolTip tip = new ToolTip();
         private string verified = "", error = "";
         private const int RestoreOnly = -2;
@@ -75,7 +79,7 @@ namespace ChroniconCommunity
             Box(g, R(x,y,w,22), 5, Color.FromArgb(24,accent), Color.FromArgb(54,accent));
             TextAt(g,label,accent,12,R(x,y,w,22),Strong,TextFormatFlags.HorizontalCenter);
         }
-        private enum Art { Globe, Folder, Refresh, Undo, Apply, Speed, Book, Safe, Checked, Alert, Dot, More }
+        private enum Art { Globe, Folder, Refresh, Undo, Apply, Speed, Book, Safe, Checked, Alert, Dot, More, Light, Moon }
         // Original stroked icons. All measurements in a local 24-unit square.
         private void IconAt(Graphics g, Art art, int x, int y, int size, Color c)
         {
@@ -108,6 +112,19 @@ namespace ChroniconCommunity
                     g.DrawBezier(p,2,18,5,17,9,17,12,20); g.DrawBezier(p,12,20,15,17,19,17,22,18);
                     g.DrawLine(p,2,5,2,18); g.DrawLine(p,12,7,12,20); g.DrawLine(p,22,5,22,18);
                     g.DrawLine(p,5,9,9,10); g.DrawLine(p,5,12,9,13); g.DrawLine(p,15,10,19,9); g.DrawLine(p,15,13,19,12); break;
+                case Art.Light:
+                    g.DrawEllipse(p,7,7,10,10);
+                    g.FillPie(b,7,7,10,10,90,180);
+                    for(int i=0;i<8;i++){
+                        float a=(float)Math.Cos(i*Math.PI/4),d=(float)Math.Sin(i*Math.PI/4);
+                        g.DrawLine(p,12+8*a,12+8*d,12+10.5f*a,12+10.5f*d);
+                    }
+                    break;
+                case Art.Moon:
+                    g.DrawBezier(p,10,2,8,9,14,15,22,14);
+                    g.DrawBezier(p,22,14,18,27,1,23,2,12);
+                    g.DrawBezier(p,2,12,2,7,5,3,10,2);
+                    g.DrawLine(p,17,3,17,9); g.DrawLine(p,14,6,20,6); break;
                 case Art.Safe:
                     g.DrawPolygon(p,new Point[]{new Point(12,2),new Point(21,6),new Point(20,15),new Point(12,22),new Point(4,15),new Point(3,6)});
                     g.DrawLine(p,8,11,11,14); g.DrawLine(p,11,14,16,9); break;
@@ -122,7 +139,7 @@ namespace ChroniconCommunity
             g.Restore(state);
         }
 
-        private enum ActionKind { Language, Browse, Check, Details, Restore, Apply }
+        private enum ActionKind { Language, Browse, Check, Details, Restore, Apply, Comfort, Guide }
         private sealed class ActionButton : Button
         {
             private readonly ModWindow owner;
@@ -148,24 +165,61 @@ namespace ChroniconCommunity
                 Color color=Enabled?(primary?Hex(0x242134):small?Amber:Paper):Disabled;
                 Color line=primary?fill:Enabled&&over?Gold:Rule;
                 if(!small||over)owner.Box(g,ClientRectangle,7,fill,line);
-                float fontSize=kind==ActionKind.Language||small?13:15;
+                float fontSize=kind==ActionKind.Language||small?13:14;
                 int x=(int)Math.Round(Width/(owner.z*2))-(owner.Measure(g,Text,fontSize,Strong)+25)/2;
                 int mid=(int)Math.Round(Height/(owner.z*2));
                 Art icon=primary?Art.Apply:kind==ActionKind.Browse?Art.Folder:kind==ActionKind.Check?Art.Refresh:
-                    kind==ActionKind.Restore?Art.Undo:kind==ActionKind.Language?Art.Globe:Art.More;
+                    kind==ActionKind.Restore?Art.Undo:kind==ActionKind.Language?Art.Globe:
+                    kind==ActionKind.Comfort?(owner.preset?Art.Undo:Art.Moon):kind==ActionKind.Guide?Art.Book:Art.More;
                 owner.IconAt(g,icon,x,mid-9,18,color);
                 owner.TextAt(g,Text,color,fontSize,new Rectangle(owner.P(x+25),0,Width-owner.P(x+28),Height),Strong);
                 if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-4,-4),color,fill);
             }
         }
+        private sealed class LevelButton : Button
+        {
+            private readonly ModWindow owner;
+            internal readonly bool isPlayer;
+            internal readonly int pct;
+            private bool over;
+            internal LevelButton(ModWindow window, int i)
+            {
+                owner=window; isPlayer=i<4; pct=(i%4+1)*25;
+                Text=pct+"%"; Cursor=Cursors.Hand; TabIndex=i+8;
+                Bounds=owner.R((isPlayer?128:528)+73*(i%4),379,68,34);
+                FlatStyle=FlatStyle.Flat; FlatAppearance.BorderSize=0;
+                SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
+            }
+            internal bool Selected {get {return pct==(isPlayer?owner.player:owner.summon);}}
+            protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);over=true;Invalidate();}
+            protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);over=false;Invalidate();}
+            protected override void OnClick(EventArgs e)
+            {
+                if(!Enabled)return;
+                if(isPlayer)owner.player=pct;else owner.summon=pct;
+                if(owner.player==100&&owner.summon==100)owner.effects.Checked=false;
+                owner.SelectionChanged(this,e);
+                base.OnClick(e);
+            }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                Graphics g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+                g.Clear(owner.effects.Checked?Hex(0x2a2931):Surface);
+                Color bg=Enabled&&Selected?Gold:Enabled&&over?Hex(0x35415a):Field;
+                Color fg=Enabled?(Selected?Ink:Paper):Selected?Dim:Disabled;
+                owner.Box(g,ClientRectangle,6,bg,Enabled&&(Selected||over)?Gold:Selected?Disabled:Rule);
+                owner.TextAt(g,Text,fg,14,ClientRectangle,Strong,TextFormatFlags.HorizontalCenter);
+                if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-4,-4),fg,bg);
+            }
+        }
         private sealed class Module : CheckBox
         {
             private readonly ModWindow owner;
-            private readonly bool isMotion;
+            private readonly Art art;
             private bool over;
-            public Module(ModWindow window,bool highRefresh)
+            public Module(ModWindow window,Art icon)
             {
-                owner=window;isMotion=highRefresh;Cursor=Cursors.Hand;
+                owner=window;art=icon;Cursor=Cursors.Hand;
                 SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
                 FlatStyle=FlatStyle.Flat;AutoSize=false;
             }
@@ -174,25 +228,32 @@ namespace ChroniconCommunity
             protected override void OnPaint(PaintEventArgs e)
             {
                 Graphics g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Ink);
-                Color accent=isMotion?Hex(0xc3abff):Hex(0x83d9d4);
+                bool isMotion=art==Art.Speed, fx=art==Art.Light;
+                Color accent=fx?Gold:isMotion?Hex(0xc3abff):Hex(0x83d9d4);
                 if(!Enabled)accent=Disabled;
                 Color line=Enabled&&Checked?Color.FromArgb(180,accent):over&&Enabled?Hex(0x677897):Rule;
-                Color fill=over&&Enabled?Hex(0x242f45):Checked?(isMotion?Hex(0x242439):Hex(0x192f37)):Surface;
-                owner.Box(g,ClientRectangle,11,fill,line);
-                owner.Box(g,owner.R(18,23,48,48),12,Color.FromArgb(24,accent),Color.FromArgb(53,accent));
-                owner.IconAt(g,isMotion?Art.Speed:Art.Book,28,33,28,accent);
-                int x=84;
-                owner.TextAt(g,Text,Paper,18,owner.R(x,10,370,27),Strong);
-                owner.Chip(g,isMotion?"120–240 Hz":"1080p / 1440p / 4K",accent,x+owner.Measure(g,Text,18,Strong)+13,13);
-                string desc=isMotion?owner.T("平滑镜头和角色移动，游戏逻辑保持每秒 60 次更新。","Smooth camera and character motion. Game logic stays at 60 Hz."):
-                    owner.T("HUD、物品栏和杂项文本尺寸选 4 倍，正文适配为 18、24 或 36 px。","Set HUD, Inventory and Misc. Text to 4× for 18, 24 or 36 px text.");
-                string note=isMotion?owner.T("需要开启垂直同步，仅支持单视角。","Requires VSync and a single viewport."):
-                    owner.T("使用无边框全屏，防止切换中文输入法时游戏变成小窗口。","Borderless fullscreen keeps the game full screen when switching IMEs.");
-                owner.TextAt(g,desc,Dim,14,owner.R(x,39,534,21));
-                owner.TextAt(g,note,Dim,14,owner.R(x,61,534,21));
-                int sx=640;Color track=Checked?accent:Hex(0x435068);
-                owner.Box(g,owner.R(sx,34,50,26),13,track,Color.Transparent);
-                using(Brush knob=new SolidBrush(Checked?Ink:Paper))g.FillEllipse(knob,owner.R(sx+(Checked?27:3),37,20,20));
+                Color fill=fx?(Checked?Hex(0x2a2931):Surface):
+                    over&&Enabled?Hex(0x242f45):Checked?(isMotion?Hex(0x242439):Hex(0x192f37)):Surface;
+                if(fx)g.Clear(fill);
+                else owner.Box(g,ClientRectangle,11,fill,line);
+                owner.IconAt(g,art,17,16,23,accent);
+                owner.TextAt(g,Text,Paper,17,owner.R(49,13,256,28),Strong);
+                owner.Chip(g,fx?owner.T("实验性","Beta"):isMotion?"120–240 Hz":"1080p–4K",accent,60+owner.Measure(g,Text,17,Strong),16);
+                if(fx){
+                    owner.TextAt(g,owner.T("特效保留比例。仅调节已识别的友方效果，来源不明及敌方攻击预警保留原样。",
+                        "Choose how much of supported effects to keep. Enemy warnings and unknown sources stay unchanged."),
+                        Dim,14,owner.R(18,44,775,24));
+                }else{
+                    string desc=isMotion?owner.T("镜头与角色移动更流畅，游戏逻辑保持 60 Hz。","Smoother camera and movement. Logic stays at 60 Hz."):
+                        owner.T("HUD、物品栏和杂项文本尺寸均设为 4 倍。","Set HUD, Inventory and Misc. Text to 4×.");
+                    string note=isMotion?owner.T("请开垂直同步并使用单视角。240 Hz 为实验支持。","VSync on, single view. 240 Hz is experimental."):
+                        owner.T("正文适配 18、24 或 36 px，使用无边框全屏。","18, 24 or 36 px text with borderless fullscreen.");
+                    owner.TextAt(g,desc,Dim,14,owner.R(18,47,364,22));
+                    owner.TextAt(g,note,Dim,14,owner.R(18,71,364,22));
+                }
+                int sx=fx?743:333;Color track=Checked?accent:Hex(0x435068);
+                owner.Box(g,owner.R(sx,15,47,24),12,track,Color.Transparent);
+                using(Brush knob=new SolidBrush(Checked?Ink:Paper))g.FillEllipse(knob,owner.R(sx+(Checked?26:3),18,18,18));
                 if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-5,-5),accent,fill);
             }
         }
@@ -213,33 +274,40 @@ namespace ChroniconCommunity
             Rectangle area=Screen.FromPoint(Cursor.Position).WorkingArea;
             float dpi;
             using(Graphics screen=Graphics.FromHwnd(IntPtr.Zero))dpi=screen.DpiX/96f;
-            z=Math.Max(.75f,Math.Min(dpi,Math.Min((area.Width-32*dpi)/W,(area.Height-58*dpi)/H)));
+            z=Math.Max(.68f,Math.Min(dpi,Math.Min((area.Width-24*dpi)/W,(area.Height-48*dpi)/H)));
             ClientSize=new Size(P(W),P(H));
-            language=Make(ActionKind.Language,0,656,33,88,36,delegate{zh=!zh;Localise();});
+            language=Make(ActionKind.Language,0,746,24,90,36,delegate{zh=!zh;Localise();});
             path=new TextBox {AutoSize=false, BorderStyle=BorderStyle.None, BackColor=Field, ForeColor=Paper,
-                Bounds=R(46,167,414,24),Font=new Font("Segoe UI",14*z,FontStyle.Regular,GraphicsUnit.Pixel),
+                Bounds=R(150,109,428,24),Font=new Font("Segoe UI",14*z,FontStyle.Regular,GraphicsUnit.Pixel),
                 TabIndex=1,MaxLength=2048,AllowDrop=false};
             Controls.Add(path);
             path.TextChanged+=delegate {
                 active=-1;verified="";complete=false;error="";
-                if(!busy)motion.Checked=ui.Checked=false;
+                preset=false;presetWarning="";
+                if(!busy)motion.Checked=ui.Checked=effects.Checked=false;
                 tip.SetToolTip(path,path.Text);RefreshState();
             };
             path.GotFocus+=delegate{Invalidate();};path.LostFocus+=delegate{Invalidate();};
             path.KeyDown+=delegate(object s,KeyEventArgs e){
                 if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Run(-1);}
             };
-            browse=Make(ActionKind.Browse,2,485,155,121,44,Browse);
-            check=Make(ActionKind.Check,3,617,155,127,44,delegate{Run(-1);});
-            details=Make(ActionKind.Details,4,643,203,101,30,delegate{
+            browse=Make(ActionKind.Browse,2,603,99,108,40,Browse);
+            check=Make(ActionKind.Check,3,720,99,116,40,delegate{Run(-1);});
+            details=Make(ActionKind.Details,4,734,141,102,30,delegate{
                 MessageBox.Show(this,error,T("检查详情","Details"),MessageBoxButtons.OK);
             });
-            motion=new Module(this,true){Bounds=R(32,284,712,94),TabIndex=5};
-            ui=new Module(this,false){Bounds=R(32,390,712,94),TabIndex=6};
-            Controls.Add(motion);Controls.Add(ui);
-            restore=Make(ActionKind.Restore,7,32,549,199,46,delegate{Run(0);});
-            apply=Make(ActionKind.Apply,8,523,549,221,46,delegate{Run(Choice);});
-            motion.CheckedChanged+=SelectionChanged;ui.CheckedChanged+=SelectionChanged;
+            motion=new Module(this,Art.Speed){Bounds=R(28,176,398,107),TabIndex=5};
+            ui=new Module(this,Art.Book){Bounds=R(438,176,398,107),TabIndex=6};
+            effects=new Module(this,Art.Light){Bounds=R(34,299,796,70),TabIndex=7};
+            for(int i=0;i<levels.Length;i++){
+                levels[i]=new LevelButton(this,i);Controls.Add(levels[i]);
+            }
+            Controls.Add(motion);Controls.Add(ui);Controls.Add(effects);
+            comfort=Make(ActionKind.Comfort,16,523,459,155,40,ComfortButton);
+            guide=Make(ActionKind.Guide,17,688,459,144,40,Guide);
+            restore=Make(ActionKind.Restore,18,28,546,177,44,delegate{Run(0);});
+            apply=Make(ActionKind.Apply,19,645,546,191,44,delegate{Run(Choice);});
+            motion.CheckedChanged+=SelectionChanged;ui.CheckedChanged+=SelectionChanged;effects.CheckedChanged+=SelectionChanged;
             tip.InitialDelay=300;tip.AutoPopDelay=15000;
             Localise();
             Shown+=delegate { Run(-1); };
@@ -248,13 +316,22 @@ namespace ChroniconCommunity
             };
             ResumeLayout(false);
         }
-        private int Choice { get { return (motion.Checked?1:0)|(ui.Checked?2:0); } }
+        private int Choice { get {
+            int basic=(motion.Checked?1:0)|(ui.Checked?2:0);
+            return effects.Checked?Mode.Make(basic,player,summon):basic;
+        } }
         private void SelectionChanged(object sender, EventArgs e)
         {
+            if(effects.Checked&&player==100&&summon==100)player=summon=50;
             if(!busy){complete=false;RefreshState();}
         }
         private string ModeName(int m)
         {
+            if(m>=12){
+                string prefix=(m&3)==0?"":ModeName(m&3)+" + ";
+                return prefix+T("减光（自身 "+Mode.Player(m)+"% / 召唤物 "+Mode.Summon(m)+"%）",
+                    "FX (player "+Mode.Player(m)+"% / summons "+Mode.Summon(m)+"%)");
+            }
             if(m==1)return T("高刷新率","High refresh rate");
             if(m==2)return T("中文界面美化","Simplified Chinese UI");
             if(m==3)return T("高刷新率和中文界面美化","High refresh rate + Simplified Chinese UI");
@@ -271,8 +348,12 @@ namespace ChroniconCommunity
             details.Text=T("详情","Details");
             motion.Text=motion.AccessibleName=ModeName(1);
             ui.Text=ui.AccessibleName=ModeName(2);
-            motion.AccessibleDescription=T("120 至 240 Hz，需开启垂直同步，仅支持单视角。","120 to 180 Hz, VSync and single viewport required.");
+            motion.AccessibleDescription=T("120 至 240 Hz，需开启垂直同步，仅支持单视角。","120 to 240 Hz, VSync and single viewport required.");
             ui.AccessibleDescription=T("HUD、物品栏和杂项文本尺寸选 4 倍，正文随分辨率自动适配。修复输入法退出全屏问题。","Set HUD, Inventory and Misc. Text to 4× for adaptive scaling. Borderless IME fix.");
+            effects.Text=effects.AccessibleName=T("战斗特效减光","Combat effects");
+            effects.AccessibleDescription=T("只调节可识别的己方特效。两项都选 100% 会关闭该模组。","Only recognized friendly effects are adjusted. Set both to 100% to disable.");
+            tip.SetToolTip(effects,effects.AccessibleDescription);
+            guide.Text=T("调节说明","Settings tips");
             restore.Text=T("恢复原版","Restore original");
             apply.Text=T("应用更改","Apply changes");
             RefreshState();
@@ -283,7 +364,16 @@ namespace ChroniconCommunity
             path.ReadOnly=busy;path.TabStop=!busy;
             language.Enabled=browse.Enabled=check.Enabled=!busy;
             details.Visible=!busy&&error.Length!=0;
-            motion.Enabled=ui.Enabled=ready;
+            motion.Enabled=ui.Enabled=effects.Enabled=ready;
+            foreach(LevelButton b in levels){
+                b.Enabled=ready&&effects.Checked;
+                b.AccessibleName=(b.isPlayer?T("自身","Player"):T("召唤物","Summons"))+" "+b.Text+
+                    (b.Selected&&b.Enabled?T(" 已选择"," selected"):"");
+                tip.SetToolTip(b,b.AccessibleName+T(" · 数值越小，减光越强。两项均为 100% 即关闭。"," · Lower values dim more. Set both to 100% to turn off."));
+            }
+            comfort.Enabled=ready;guide.Enabled=!busy;
+            comfort.Text=presetWarning.Length!=0?T("查看原因","View details"):preset?T("还原设置","Undo preset"):T("启用预设","Use preset");
+            tip.SetToolTip(comfort,presetWarning.Length!=0?presetWarning:PresetDescription());
             restore.Enabled=!busy&&(active>0||active==RestoreOnly);
             apply.Enabled=ready&&active!=Choice;
             UseWaitCursor=busy;
@@ -292,6 +382,7 @@ namespace ChroniconCommunity
         }
         private string StateText()
         {
+            if(changingPreset)return T("正在检查游戏版本和舒适预设…","Verifying game version and comfort settings…");
             if(busy)return writing?T("正在更新并校验游戏文件，请勿启动游戏…","Updating and verifying files. Keep the game closed…"):
                 T("正在检查游戏文件…","Checking game files…");
             if(error.Length!=0){
@@ -299,7 +390,10 @@ namespace ChroniconCommunity
                 if(lines.Length!=0)return lines[zh?0:lines.Length-1];
                 return T("操作未完成。请查看详情并重新检查。","Could not finish. See details, then recheck.");
             }
-            if(active>=5)return T("已检测到 1.0 版，点击“应用更改”升级。","Version 1.0 detected. Select Apply changes to upgrade.");
+            if(Mode.Earlier(active)){
+                string old=active<Mode.Legacy?"1.0":Mode.Selected(active)<12?"1.1 / 1.2":"1.2";
+                return T("检测到 "+old+" 版。点击“应用更改”升级到 1.2.1。","Version "+old+" detected. Select Apply changes to upgrade to 1.2.1.");
+            }
             if(active==RestoreOnly)return T("安装中断，已验证原版备份。请先恢复原版。","Installation interrupted. Backup verified. Restore the original game first.");
             if(active<0)return String.IsNullOrWhiteSpace(path.Text)?
                 T("未找到游戏。请选择包含 Chronicon.exe 的目录。","Choose the game folder containing Chronicon.exe."):
@@ -316,6 +410,62 @@ namespace ChroniconCommunity
                 if(picker.ShowDialog(this)==DialogResult.OK){
                     path.Text=picker.SelectedPath;Run(-1);
                 }
+            }
+        }
+        private string PresetDescription()
+        {
+            return T("开启「限制闪光」，将屏幕震动设为零，关闭泛光和热浪。保留粒子、环境光和伤害提示。",
+                "Limit flashes, disable screen shake, bloom and heat. Particle density, ambient light and damage numbers are unchanged.");
+        }
+        private void Guide(object s,EventArgs e)
+        {
+            MessageBox.Show(this,T(
+                "战斗特效减光\r\n数值表示特效保留比例。25% 最淡，100% 保留原样。两项均为 100% 会停用减光。仅支持部分己方特效，敌方预警和未识别效果不处理。\r\n\r\n"+
+                "舒适预设（可选）\r\n"+PresetDescription()+" 这是游戏自身的全局设置，独立应用和还原。\r\n\r\n"+
+                "原版设置路径\r\n画面太暗 → 视频设置 → 额外环境光\r\n粒子过多 → 视频设置 → 粒子强度（全局）\r\n说明太小 → 界面设置 → 信息卡 → 提示/界面最大缩放\r\n数字过多 → 界面设置 → 浮动文本和数字",
+                "Combat effects\r\n25% keeps the least, 100% keeps the original. Both at 100% disable dimming. Only selected friendly effects are supported. Enemy warnings and unknown sources are left alone.\r\n\r\n"+
+                "Optional comfort preset\r\n"+PresetDescription()+" These global game options are applied and undone separately.\r\n\r\n"+
+                "In-game settings\r\nDark areas → Video → Extra Ambient Light\r\nParticles → Video → Particle Intensity (global)\r\nSmall tooltips → Interface → Info Cards → Tooltip/Card Max Scale\r\nNumbers → Interface → Floating Text & Numbers"),
+                guide.Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
+        }
+        private void ReadPreset()
+        {
+            preset=false;presetWarning="";
+            try {preset=Comfort.Inspect();}
+            catch(Exception ex){presetWarning=String.IsNullOrWhiteSpace(ex.Message)?ex.GetType().Name:ex.Message;}
+        }
+        private async void ComfortButton(object s,EventArgs e)
+        {
+            if(busy||active<0||verified!=path.Text)return;
+            if(presetWarning.Length!=0){
+                MessageBox.Show(this,presetWarning,comfort.Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                return;
+            }
+            bool undo=preset;
+            string prompt=undo?
+                T("还原启用舒适预设之前的四个选项？你后来手动更改的值将保留。游戏模组不变。",
+                  "Restore the four settings saved before the preset? Later manual changes will be kept. Installed mods stay unchanged."):
+                PresetDescription()+"\r\n\r\n"+T(
+                  "确认后立即单独修改当前 Windows 用户的 options.cfg。这些原版设置会影响整个游戏，和战斗减光模组相互独立。原值会备份到同目录 ChroniconComfort-v1.bak。请先退出游戏。继续吗？",
+                  "Apply now to this Windows user's options.cfg? These are global in-game settings, separate from combat dimming. Old values are saved in ChroniconComfort-v1.bak in the same folder. Close the game first.");
+            if(MessageBox.Show(this,prompt,comfort.Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+            string folder=verified;int expected=active;
+            busy=writing=changingPreset=true;
+            RefreshState();
+            try{
+                await Task.Run(delegate{
+                    if(Inspect(folder)!=expected||Comfort.Inspect()!=undo)
+                        throw new IOException(T("游戏或预设已变化，请重新检查。","Game or preset changed. Recheck the folder."));
+                    if(undo)Comfort.Restore();else Comfort.Apply();
+                    if(Comfort.Inspect()==undo)
+                        throw new IOException(T("预设状态校验失败，请重新检查。","Could not verify the preset. Recheck the folder."));
+                });
+            }catch(Exception ex){
+                if(!IsDisposed&&!Disposing)MessageBox.Show(this,ex.Message,T("舒适预设","Comfort preset"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            }finally{
+                busy=writing=changingPreset=false;
+                if(!IsDisposed&&!Disposing){ReadPreset();RefreshState();}
             }
         }
         private string Resolve(string text)
@@ -335,7 +485,7 @@ namespace ChroniconCommunity
         {
             try{
                 int result=Patch.Check(folder);
-                if(result<0||result==4||result>7)throw new InvalidOperationException(T("未知的游戏版本。","Unknown game build."));
+                if(!Mode.Valid(result)&&!Mode.Earlier(result))throw new InvalidOperationException(T("未知的游戏版本。","Unknown game build."));
                 return result;
             }
             catch(Patch.IncompleteInstallException){return RestoreOnly;}
@@ -349,11 +499,12 @@ namespace ChroniconCommunity
             int previous=active;
             if(write){
                 if(previous<0&&(previous!=RestoreOnly||requested!=0))return;
-                if(requested>3||requested==previous||path.Text!=verified)return;
+                if(!Mode.Valid(requested)||requested==previous||path.Text!=verified)return;
                 if(requested==0&&MessageBox.Show(this,
                     (previous==RestoreOnly?
                      T("上次安装中断。使用已验证的备份恢复原版游戏文件？","Installation was interrupted. Restore original files from the verified backup?"):
-                     T("恢复原版游戏文件并停用两个模组？","Restore the original game files and disable both mods?"))+
+                     T("恢复原版游戏文件并停用模组？","Restore original game files and disable the mods?"))+
+                    T("\r\n舒适预设独立还原，此操作不修改 options.cfg。","\r\nUndo the comfort preset separately. This leaves options.cfg unchanged.")+
                     "\r\n\r\n"+verified,restore.Text,MessageBoxButtons.YesNo,MessageBoxIcon.None,
                     MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             }
@@ -379,7 +530,12 @@ namespace ChroniconCommunity
                 });
                 if(IsDisposed||Disposing)return;
                 active=installed;verified=folder;
-                motion.Checked=installed>=0&&(installed&1)!=0;ui.Checked=installed>=0&&(installed&2)!=0;
+                int selected=Mode.Selected(installed);
+                motion.Checked=selected>=0&&(selected&1)!=0;ui.Checked=selected>=0&&(selected&2)!=0;
+                player=selected>=12?Mode.Player(selected):50;
+                summon=selected>=12?Mode.Summon(selected):50;
+                effects.Checked=selected>=12;
+                if(active>=0)ReadPreset();
                 complete=write;
             }catch(Exception ex){
                 if(IsDisposed||Disposing)return;
@@ -388,7 +544,7 @@ namespace ChroniconCommunity
             }finally{
                 busy=writing=false;
                 if(!IsDisposed&&!Disposing){
-                    if(active<0)motion.Checked=ui.Checked=false;
+                    if(active<0){motion.Checked=ui.Checked=effects.Checked=false;preset=false;presetWarning="";}
                     RefreshState();
                 }
             }
@@ -396,9 +552,9 @@ namespace ChroniconCommunity
 
         private void Header(Graphics g)
         {
-            Rectangle r=R(0,0,W,106);
+            Rectangle r=R(0,0,W,84);
             using(Brush b=new LinearGradientBrush(r,Hex(0x262840),Hex(0x131e2f),10f))g.FillRectangle(b,r);
-            GraphicsState state=g.Save();g.SetClip(r);g.ScaleTransform(z,z);
+            GraphicsState state=g.Save();g.SetClip(r);g.ScaleTransform(z,z);g.TranslateTransform(88,-22);
             using(Pen orbit=new Pen(Color.FromArgb(42,Hex(0x9eaff6)),1))
             using(Pen rays=new Pen(Color.FromArgb(58,Gold),1))
             using(Brush star=new SolidBrush(Color.FromArgb(138,Gold))){
@@ -411,9 +567,9 @@ namespace ChroniconCommunity
                 }
                 g.DrawEllipse(orbit,480,10,346,192);
                 g.DrawEllipse(orbit,404,51,423,99);
-                g.DrawLine(rays,0,105.5f,W,105.5f);
+                g.DrawLine(rays,-88,105.5f,W,105.5f);
             }
-            g.TranslateTransform(32,21);
+            g.TranslateTransform(-60,32);
             using(Pen line=new Pen(Gold,1.7f))
             using(Pen thin=new Pen(Color.FromArgb(175,Gold),1))
             using(SolidBrush gold=new SolidBrush(Gold))
@@ -430,12 +586,12 @@ namespace ChroniconCommunity
                 g.FillEllipse(gold,30,35,2,2);g.FillEllipse(gold,9,30,4,4);g.FillEllipse(gold,49,30,4,4);
             }
             g.Restore(state);
-            TextAt(g,"Chronicon",Paper,31,R(112,16,210,45),Brand);
-            int x=112+Measure(g,"Chronicon",31,Brand)+16;
+            TextAt(g,"Chronicon",Paper,31,R(105,6,210,45),Brand);
+            int x=105+Measure(g,"Chronicon",31,Brand)+16;
             string sub=T("社区模组","Community Mods");
-            TextAt(g,sub,Gold,19,R(x,23,210,39),Strong);
-            Chip(g,"v1.1 beta",Gold,x+Measure(g,sub,19,Strong)+14,32);
-            TextAt(g,"Steam   /   Windows x64   /   1.63.2   /   Build 27687625",Dim,13,R(114,62,480,22));
+            TextAt(g,sub,Gold,19,R(x,12,210,39),Strong);
+            Chip(g,"v1.2.1 beta",Gold,x+Measure(g,sub,19,Strong)+14,21);
+            TextAt(g,"Steam   /   Windows x64   /   1.63.2   /   Build 27687625",Dim,13,R(107,49,480,22));
         }
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -443,16 +599,29 @@ namespace ChroniconCommunity
             if(path==null||apply==null)return;
             Graphics g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
             Header(g);
-            TextAt(g,T("游戏目录","Game folder"),Paper,17,R(32,119,530,27),Strong);
-            Box(g,R(32,155,442,44),7,Field,path.Focused?Gold:Rule);
+            TextAt(g,T("游戏目录","Game folder"),Paper,15,R(28,99,104,40),Strong);
+            Box(g,R(136,99,457,40),7,Field,path.Focused?Gold:Rule);
             Color state=busy?Gold:active>=0?Mint:error.Length!=0||active==RestoreOnly?Amber:Dim;
-            IconAt(g,busy?Art.Dot:active>=0?Art.Checked:Art.Alert,32,209,18,state);
-            TextAt(g,StateText(),state,14,R(58,203,583,30));
-            TextAt(g,T("选择模组","Choose mods"),Paper,17,R(32,246,335,28),Strong);
-            TextAt(g,T("可单独启用，也可组合使用","Use either mod or enable both"),Dim,14,R(380,246,364,28),Segoe,TextFormatFlags.Right);
-            using(Pen p=new Pen(Rule))g.DrawLine(p,P(32),P(506),P(W-32),P(506));
-            IconAt(g,Art.Safe,32,517,19,Dim);
-            TextAt(g,T("请先退出游戏。安装或恢复不会改动存档。","Close the game before applying changes. Save files are untouched."),Dim,14,R(59,511,682,30));
+            IconAt(g,busy?Art.Dot:active>=0?Art.Checked:Art.Alert,28,146,18,state);
+            TextAt(g,StateText(),state,14,R(53,140,error.Length>0?674:780,30));
+            Box(g,R(28,295,808,135),11,effects.Checked?Hex(0x2a2931):Surface,
+                effects.Enabled&&effects.Checked?Color.FromArgb(180,Gold):Rule);
+            TextAt(g,T("自身","Player"),Paper,14,R(51,379,74,34),Strong);
+            TextAt(g,T("召唤物","Summons"),Paper,14,R(450,379,76,34),Strong);
+            string title=T("舒适预设","Comfort preset");
+            Color accent=presetWarning.Length!=0?Amber:preset?Mint:Dim;
+            string status=active<0?T("单独设置","Separate"):presetWarning.Length!=0?T("不可用","Unavailable"):
+                preset?T("已应用 · 单独还原","Applied separately"):T("可选 · 单独启用","Optional");
+            IconAt(g,Art.Moon,30,452,22,accent);
+            TextAt(g,title,Paper,16,R(62,450,209,26),Strong);
+            Chip(g,status,accent,76+Measure(g,title,16,Strong),452);
+            TextAt(g,T("全局限制闪光，关闭震屏、泛光和热浪。粒子强度不变。",
+                "Global flash limit. Disable shake, bloom and heat. Keep particles."),Dim,14,R(30,480,482,23));
+            using(Pen p=new Pen(Rule))g.DrawLine(p,P(28),P(524),P(W-28),P(524));
+            string note=T("退出游戏后再操作。不会改动存档。","Close the game first. Saves are untouched.");
+            int nx=(850-Measure(g,note,14,Segoe)-25)/2;
+            IconAt(g,Art.Safe,nx,558,19,Dim);
+            TextAt(g,note,Dim,14,R(nx+25,546,615-nx,44));
         }
         protected override void Dispose(bool disposing)
         {

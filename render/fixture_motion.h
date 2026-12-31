@@ -1,8 +1,8 @@
 /* Read every output marker from the real test back buffer, before the
    hardware flip. Keep the reference independent of the renderer and its
    shift arrays. Only the artificial scene uses these constants. */
-enum { POSE_STEPS=60, POSE_MAX=POSE_STEPS*MAX_POSES, MARKERS=20,
-       NPC_BOTTOM=2048, NPC_TOP=1616 };
+enum { POSE_STEPS=60, POSE_MAX=POSE_STEPS*MAX_POSES, MARKERS=23,
+       NPC_BOTTOM=2048, NPC_TOP=1616, SPEECH_TOP=1044, SPEECH_BOTTOM=1188 };
 static struct {
     int active,step,delivered,order[POSE_MAX];
     int world[POSE_STEPS][9],camera[POSE_STEPS],cameraY[POSE_STEPS];
@@ -26,22 +26,31 @@ static void fixturePortal(int portal,int x,int y){
     assert(samplePortal(identity[portal],&sceneCalls,&portalCalls,3,args)==&portalCalls);
     assert(portalCalls==before+1);
 }
+static int actorForMark(int k){
+    if(k>=20)return k==22?1:0; // two hero speech rows, one enemy speech row
+    return k>=18?k-17:k;
+}
 static int sourceX(int k){
     if(k==10)return 1270; // stationary HUD
     if(k==17)return 1540; // fixed minimap between tag groups
-    int x=k>=18?testPose.world[testPose.step][k-17]:k>=9?0:testPose.world[testPose.step][k];
+    int key=actorForMark(k);
+    int x=key<9?testPose.world[testPose.step][key]:0;
     return 1920+6*(x-testPose.camera[testPose.step]);
 }
 // 11..13 name, title, icon above floor marker 9; 14 portal and 15..16
 // speech below it. 17 is a fixed label drawn between name and speech.
 static int sourceY(int k){
+    if(k>=20)return 1060+40*(k-20);
     if(k>=18)return 300+(k-18)*192;
     if(k==17)return 2004;
     if(k>=14)return 1812+48*(k-14);
     return k>=11?1764-36*(k-10):36+192*k;
 }
 static int anchored(int k){return k==9||(k>=11&&k<=16);}
-static int rowY(int k,int step){return sourceY(k)-(anchored(k)?6*testPose.cameraY[step]:0);}
+static int rowY(int k,int step){
+    int dy=6*testPose.cameraY[step];
+    return sourceY(k)+(anchored(k)?-dy:actorForMark(k)==1?dy:0);
+}
 static void drawMark(int k){
     int scale=k==8?2:1;
     prim(sourceX(k)/scale,rowY(k,testPose.step)/scale,36/scale,24/scale,1,sprite,playerPS);
@@ -73,6 +82,15 @@ static void readMarks(void){
         ID3D11DeviceContext_CopySubresourceRegion(CTX,(ID3D11Resource*)testPose.vertical,
             0,i+j*POSE_MAX,0,0,(ID3D11Resource*)testPose.back,0,&column);
     }
+    // Centre the sample between old/new marker X so it stays inside both.
+    int old=step?step-1:0;
+    for(int j=0;j<2;j++){
+        int x=1938+3*(testPose.world[old][j]-testPose.camera[old]+
+                      testPose.world[step][j]-testPose.camera[step]);
+        D3D11_BOX column={x,SPEECH_TOP,0,x+1,SPEECH_BOTTOM,1};
+        ID3D11DeviceContext_CopySubresourceRegion(CTX,(ID3D11Resource*)testPose.vertical,
+            0,i+(j+3)*POSE_MAX,0,0,(ID3D11Resource*)testPose.back,0,&column);
+    }
 }
 static void auditMarks(void){
     D3D11_MAPPED_SUBRESOURCE m,v;
@@ -89,7 +107,7 @@ static void auditMarks(void){
                 if(x0<0)x0=x;
                 x1=x;pixels++;
             }
-            int key=k>=18?k-17:k;
+            int key=actorForMark(k);
             int a=(key<9?testPose.world[old][key]:0)-testPose.camera[old];
             int b=(key<9?testPose.world[step][key]:0)-testPose.camera[step];
             // All reference screen coordinates in this scene are positive.
@@ -107,8 +125,8 @@ static void auditMarks(void){
             prev[k]=x0;
             // A dark backdrop alone could pass the coverage check even
             // if the glyphs inside it were still jumping independently.
-            if(k==11||k==12||k==14||k==15||k==16){
-                int pitch=k==14?9:k==11||k==15?12:18;
+            if(k==11||k==12||k==14||k==15||k==16||k>=20){
+                int pitch=k==14?9:k==11||k==15||k==20||k==22?12:18;
                 for(int j=0;j<36;j++){
                     int ink=j%pitch>=pitch/4&&j%pitch<pitch/4+pitch/2;
                     for(int s=0;s<24;s+=8){
@@ -122,6 +140,16 @@ static void auditMarks(void){
         }
         int dy=(6*(testPose.cameraY[old]*(hz-t)+testPose.cameraY[step]*t)+hz/2)/hz;
         unsigned ground=((const UINT*)v.pData)[i]&0xffffffu;
+        // Keep the player's speech fixed in screen Y as the camera tracks
+        // the hero. The other speaker advances twice as far in world Y.
+        for(int y=SPEECH_TOP;y<SPEECH_BOTTOM;y++){
+            const UINT *line=(const UINT*)((const BYTE*)v.pData+(y-SPEECH_TOP)*v.RowPitch);
+            int speaker=y>=sourceY(22);
+            int top=speaker?sourceY(22)+dy:y>=sourceY(21)?sourceY(21):sourceY(20);
+            int expected=y>=top&&y<top+24;
+            if(((line[i+(3+speaker)*POSE_MAX]&0xffffffu)!=ground)!=expected&&fault++<5)
+                fprintf(stderr,"speech vertical slot %d actor %d y %d wanted occupied=%d\n",n,speaker,y,expected);
+        }
         for(int y=NPC_TOP;y<NPC_BOTTOM;y++){
             const UINT *line=(const UINT*)((const BYTE*)v.pData+(y-NPC_TOP)*v.RowPitch);
             int expected=0;
@@ -146,6 +174,8 @@ static void auditMarks(void){
     for(int j=0;j<10;j++)assert(different[j]>=40);
     for(int j=11;j<=16;j++)assert(different[j]==different[9]);
     assert(different[18]==different[1]&&different[19]==different[2]);
+    assert(different[20]==different[0]&&different[21]==different[0]&&different[22]==different[1]);
+    puts("PASS hero and enemy speech plates and glyphs follow independent bodies, then reset for stationary speaker");
     puts("PASS independently moving enemy and companion labels stay aligned to both bodies");
     puts("PASS NPC name, title, translucent RGB backings and icon match floor in X/Y with fixed HUD");
     puts("PASS portal and two speech rows track the floor in X/Y across fixed minimap; no residual glyphs");
@@ -158,7 +188,7 @@ static void exercisePositions(BYTE *camera,ID3D11Texture2D *bb,ID3D11RenderTarge
     D3D11_TEXTURE2D_DESC td={3840,POSE_MAX*MARKERS,1,1,DXGI_FORMAT_B8G8R8A8_UNORM,
         {1,0},D3D11_USAGE_STAGING,0,D3D11_CPU_ACCESS_READ,0};
     assert(SUCCEEDED(ID3D11Device_CreateTexture2D(DEVICE,&td,0,&testPose.read)));
-    td.Width=3*POSE_MAX;td.Height=NPC_BOTTOM-NPC_TOP;
+    td.Width=5*POSE_MAX;td.Height=NPC_BOTTOM-NPC_TOP;
     assert(SUCCEEDED(ID3D11Device_CreateTexture2D(DEVICE,&td,0,&testPose.vertical)));
     testPose.back=bb;testPose.active=1;testPose.delivered=0;
     history=0;resetClock(&cycle,0);flight.armed=flight.heavy=0;
@@ -174,6 +204,7 @@ static void exercisePositions(BYTE *camera,ID3D11Texture2D *bb,ID3D11RenderTarge
         *(float*)(camera+0x188)=testPose.camera[i];
         *(float*)(camera+0x18c)=testPose.cameraY[i];
         vx.real=320+testPose.world[i][0];
+        vy.real=180+testPose.cameraY[i];
         sampleScene(&sceneCalls,640,360);
         ID3D11DeviceContext_OMSetRenderTargets(CTX,1,&wr,NULL);
         prim(0,0,3840,2160,1,rawView,gamePS);
@@ -206,7 +237,7 @@ static void exercisePositions(BYTE *camera,ID3D11Texture2D *bb,ID3D11RenderTarge
     }
     if(flight.ready){testPose.step++;assert(presentTail(CTX,bb,CHAIN,1)==S_OK);}
     assert(npcCalls==before+POSE_STEPS&&portalCalls==portals+POSE_STEPS&&speechCalls==speeches+POSE_STEPS);
-    *(float*)(camera+0x18c)=0;
+    *(float*)(camera+0x18c)=0;vy.real=180;
     testPose.active=0;testPose.back=0;
     auditMarks();
     extras=wasExtras;missions=wasOther;rich=0;

@@ -372,6 +372,8 @@ def forward(name,rva,ints,real,extra,result):
  if result:assert rd(UC_X86_REG_RAX)&255==result
  m.hook_del(entry)
 from label_sites import SITES
+from speech_sites import SITES as SPEECH_SITES
+SITES = (*SITES, *SPEECH_SITES)
 for at,dest,old,new,argc,prefix in SITES:
  assert meta['targets'][old]==dest
  args=[0x230000] if old!='dispatch' else [1234,0x230000]

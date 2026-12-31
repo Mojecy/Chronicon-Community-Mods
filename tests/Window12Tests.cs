@@ -1,0 +1,191 @@
+// Compile only with installer/Window.cs and installer/Mode.cs. No game or settings I/O.
+using System;
+using System.IO;
+using System.Drawing;
+using System.Reflection;
+using System.Windows.Forms;
+using System.Globalization;
+using System.Threading;
+using System.Runtime.InteropServices;
+using System.Collections.Concurrent;
+namespace ChroniconCommunity {
+internal static class MessageBox {
+ public static DialogResult Show(params object[] x){return Check.Confirm(x);}
+}
+internal static class Comfort {
+ public static bool on,invalid;
+ public static bool Inspect(){if(invalid)throw new IOException("Bad settings backup");return on;}
+ public static void Apply(){Patch.Guard();on=true;}
+ public static void Restore(){Patch.Guard();on=false;}
+}
+internal class MockPump : SynchronizationContext {
+ readonly ConcurrentQueue<Action> pending=new ConcurrentQueue<Action>();
+ public override void Post(SendOrPostCallback cb, object arg){pending.Enqueue(delegate{cb(arg);});}
+ public void Drain(){Action f;while(pending.TryDequeue(out f))f();}
+}
+internal static class Patch {
+public static int main=0, state=0,reads=0,writes=0;
+public static readonly string folder=@"C:\Games\SteamLibrary\steamapps\common\Chronicon";
+public sealed class IncompleteInstallException: IOException {}
+public static string FindGame(){ Guard();return folder; }
+public static void Guard(){
+ if(Thread.CurrentThread.ManagedThreadId==main)throw new Exception("Unexpected UI-thread call");
+ Thread.Sleep(5);
+}
+public static int Check(string root){
+ Guard();reads++;if(root!=folder)throw new Exception("Invalid path: "+root);
+ if(state==155)throw new IncompleteInstallException();
+ if(state==156)throw new IOException("原始备份缺失或校验失败，请用 Steam 验证游戏文件并保留旧备份。\r\nOriginal backup missing or damaged. Verify files in Steam and keep the old backup.");
+ return state;
+}
+public static void Apply(string root,int mode){
+ Guard(); if(root!=folder||!Mode.Valid(mode))throw new Exception("Invalid write");
+ writes++;state=mode;
+}
+}
+public class Check {
+static MockPump pump=new MockPump();
+static ModWindow w;
+static object Get(string n){return typeof(ModWindow).GetField(n,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w);}
+static void Set(string n,object v){typeof(ModWindow).GetField(n,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(w,v);}
+static object Call(string n,params object[] args){return typeof(ModWindow).GetMethod(n,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(w,args);}
+static bool Enabled(string n){return ((Control)Get(n)).Enabled;}
+static void Assert(bool ok, string reason){if(!ok)throw new Exception(reason);}
+static void Capture(string title){
+ string dir=Path.GetDirectoryName(typeof(Check).Assembly.Location);
+ using(Bitmap b=new Bitmap(w.Width,w.Height)){
+  if(w.ClientSize.Width!=864)title+="-"+w.ClientSize.Width;
+  w.DrawToBitmap(b,new Rectangle(0,0,w.Width,w.Height));b.Save(Path.Combine(dir,title+".png"));
+ }
+}
+static void Run(int mode){
+ if(mode==-99)Call("ComfortButton",null,EventArgs.Empty);
+ else Call("Run",mode);
+ if((bool)Get("busy")){
+  Assert(!Enabled("restore")&&!Enabled("apply")&&!Enabled("browse")&&((TextBox)Get("path")).ReadOnly,"Not disarmed during pending operation");
+  Call("Run",1);
+ }
+ var timer=System.Diagnostics.Stopwatch.StartNew();
+ while((bool)Get("busy")&&timer.ElapsedMilliseconds<2000){
+  pump.Drain();Thread.Sleep(1);
+ }
+ Assert(!(bool)Get("busy"),"Timeout in Run");
+}
+public static bool permit=true;
+public static int dialogs=0;
+public static DialogResult Confirm(params object[] x){dialogs++;return permit?DialogResult.Yes:DialogResult.No;}
+[DllImport("kernel32.dll")] static extern uint SetErrorMode(uint mode);
+[STAThread] public static int Main(){
+ try{
+  SetErrorMode(0x8003);
+  AppDomain.CurrentDomain.UnhandledException+=delegate{Environment.Exit(61);};
+  Application.ThreadException+=delegate{Environment.Exit(62);};
+  Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+  TestAll();return 0;
+ } catch(Exception e){
+  try{
+    for(;e!=null;e=e.InnerException){
+      Console.WriteLine(e.GetType().Name+" "+e.Message);
+      var trace=new System.Diagnostics.StackTrace(e,true);
+      for(int j=0;j<Math.Min(trace.FrameCount,16);j++){
+       var f=trace.GetFrame(j);Console.WriteLine(f.GetMethod().Name+" line "+f.GetFileLineNumber());
+      }
+    }
+  }catch{}
+  return 1;
+ }
+}
+public static void TestAll(){
+Patch.main=Thread.CurrentThread.ManagedThreadId;
+Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+WindowsFormsSynchronizationContext.AutoInstall=false;
+SynchronizationContext.SetSynchronizationContext(pump);
+foreach(bool zh in new bool[]{true,false}){
+ Thread.CurrentThread.CurrentUICulture=CultureInfo.GetCultureInfo(zh?"zh-CN":"en-US");
+ w=new ModWindow();{
+  string tag=zh?"zh":"en";
+#if CLIENT
+  Size old=w.ClientSize;w.FormBorderStyle=FormBorderStyle.None;w.ClientSize=old;
+#endif
+   IntPtr h=w.Handle;
+   foreach(Control q in w.Controls){IntPtr handle=q.Handle;}
+  CheckBox motion=(CheckBox)Get("motion"),ui=(CheckBox)Get("ui");TextBox path=(TextBox)Get("path");
+  Assert((bool)Get("zh")==zh&&!Enabled("apply")&&!Enabled("restore"),"Startup controls");
+  Patch.state=Patch.writes=Patch.reads=0; Run(-1);
+  Assert(path.Text==Patch.folder&&(int)Get("active")==0&&motion.Enabled&&ui.Enabled,"Auto-check");
+  motion.Checked=ui.Checked=true;
+  Assert(Enabled("apply")&&!Enabled("restore"),"Both selected, original");
+  Capture(tag); Console.WriteLine(w.Size);
+  Run(3);
+  Assert(Patch.state==3&&Patch.writes==1&&Patch.reads==3&&!Enabled("apply")&&Enabled("restore"),"Apply both");
+  ui.Checked=false;Run(1);Assert(Patch.state==1&&Patch.writes==2&&!Enabled("apply")&&Enabled("restore"),"Apply motion");
+  ui.Checked=true;motion.Checked=false;Run(2);Assert(Patch.state==2&&Patch.writes==3&&!Enabled("apply")&&Enabled("restore"),"Apply UI");
+  path.Text="\""+Patch.folder+@"\Chronicon.exe"+"\"";
+  Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Checked&&!motion.Checked,"Path changed");
+  Run(-1);Assert(path.Text==Patch.folder&&ui.Checked&&!motion.Checked,"EXE path normalization");
+  int reads=Patch.reads;
+  foreach(string dubious in new[]{@"\\server\share",@"C:\file:prop",@"C:relative",@"..\folder"}){
+   path.Text=dubious;Run(-1);
+   Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled&&Patch.reads==reads,"Unsafe path accepted");
+  }
+  path.Text=Patch.folder;
+  foreach(int m in new[]{-1,-2,4,8,11,72,256,260,264,267,328,156}){
+   Patch.state=m;Run(-1);
+   Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Unsafe mode allowed");
+  }
+  Capture(tag+"-error");Patch.state=155; Run(-1);
+  Assert(Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Recovery not armed");
+  Run(3);Assert(Patch.writes==3&&Patch.state==155,"Recovery must be restore-only");
+  Capture(tag+"-restore");
+#if TEST
+  permit=false;Run(0);Assert(Patch.writes==3&&Patch.state==155,"Clicked no, game modified");
+  permit=true;Run(0);Assert(Patch.writes==4&&Patch.state==0,"Recovery failed");
+  Patch.state=3; Run(-1); Run(0);Assert(Patch.writes==5&&Patch.state==0,"Ordinary restore failed");
+  Patch.state=2;Run(-1);Patch.state=1;Run(0);Assert(Patch.writes==5&&Patch.state==1,"Stale verification");
+#endif
+  Patch.state=7;Run(-1);Assert(Enabled("apply")&&Enabled("restore")&&ui.Checked&&motion.Checked,"Upgrade");
+  var effects=(CheckBox)Get("effects");var levels=(Button[])Get("levels");
+  effects.Checked=true;Capture(tag+"-fx");
+  Assert(levels[1].Enabled&&(int)Call("get_Choice")==51,"50/50 default");
+  typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(levels[3],new object[]{EventArgs.Empty});
+  Assert((int)Call("get_Choice")==43,"100/50");
+  typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(levels[7],new object[]{EventArgs.Empty});
+  Assert((int)Call("get_Choice")==3&&!effects.Checked&&!levels[1].Enabled,"100/100 off");
+  effects.Checked=true;
+  Assert((int)Call("get_Choice")==51,"reactivate");
+  Patch.state=3; Run(-1); effects.Checked=true;
+  typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(levels[4],new object[]{EventArgs.Empty});
+  Assert((int)Call("get_Choice")==67 && Enabled("apply"),"mechanist 50/25");
+  Capture(tag+"-mechanist");
+  for(int i=1;i<=71;i++)if(Mode.Valid(i)){
+     Patch.state=Mode.Legacy+i;Run(-1);
+     Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==(i>=12),"previous selections "+i);
+     Assert(((string)Call("StateText")).Contains("1.2.1"),"upgrade hint "+i);
+     if(i==3||i==67){
+        Capture(tag+"-upgrade-"+i);
+        int writes=Patch.writes;Run(i);
+        Assert(Patch.state==i&&Patch.writes==writes+1&&!Enabled("apply"),"upgrade in place "+i);
+     }
+  }
+#if TEST
+  Patch.state=Mode.Legacy+3;Run(-1);Patch.state=3;int beforeUpgrade=Patch.writes;Run(3);
+  Assert(Patch.writes==beforeUpgrade&&!Enabled("apply")&&!Enabled("restore"),"stale upgrade");
+#endif
+  for(int i=0;i<=71;i++)if(Mode.Valid(i)){
+     Patch.state=i;Run(-1);
+     Assert((int)Call("get_Choice")==i&&!Enabled("apply")&&effects.Checked==(i>=12),"roundtrip "+i);
+  }
+  Capture(tag+"-all");Run(12);
+  Assert(Patch.state==12&&effects.Checked&&!ui.Checked&&!motion.Checked,"FX-only");
+  permit=false;Run(-99);Assert(!Comfort.on,"preset no");
+  permit=true;Run(-99);Assert(Comfort.on&&Patch.state==12,"preset yes");
+  Capture(tag+"-preset");Run(-99);
+  Assert(!Comfort.on&&Patch.state==12,"preset restore");
+  Comfort.invalid=true;Run(-1);Run(-99);
+  Assert((string)Get("presetWarning")=="Bad settings backup"&&!Comfort.on,"bad backup");
+  Comfort.invalid=false;
+  Console.WriteLine("PASS "+tag+" reads="+Patch.reads+" writes="+Patch.writes+" fake prompts="+dialogs);
+  w.Dispose();
+ }
+}
+}}}

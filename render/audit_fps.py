@@ -12,6 +12,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 import pefile
 from label_sites import SITES
+from speech_sites import SITES as SPEECH_SITES
+SITES = (*SITES, *SPEECH_SITES)
 
 
 def audit(original, patched, map_file):
@@ -59,7 +61,7 @@ def audit(original, patched, map_file):
     allowed.update({a:'sampleLamp' for a in (0x1012c5a,0x101362b,0x1013ffb,0x10149ee)})
     allowed.update({a:'sampleClear' for a in (0x2813808,0x2814086,0x281476e,0x2814c8b,0x281593c)})
     allowed.update({a:name for a,_,_,name,_,_ in SITES})
-    assert len(allowed) == 40
+    assert len(allowed) == 41
     target = bytearray(base.sections[0].get_data())
     start = base.sections[0].VirtualAddress
     first = fps.sections[-2].VirtualAddress
@@ -72,7 +74,7 @@ def audit(original, patched, map_file):
             value += bytes([0x90])
         target[at-start:at-start+len(value)] = value
     assert target == fps.sections[0].get_data()
-    print('PASS FPS-only: 40 verified render sites, remaining .text unchanged.')
+    print('PASS FPS-only: 41 verified render sites, remaining .text unchanged.')
     print('PASS unchanged resources, data, imports, entry point, relocation section and original exception entries.')
     print('SHA256', meta['hash'])
 

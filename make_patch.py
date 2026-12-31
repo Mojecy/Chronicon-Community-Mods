@@ -8,7 +8,7 @@ HERE=Path(__file__).resolve().parent
 ORIGINAL='3ce417f8c2d1a254f8b6bf4636d8143a4b3dc2a9e96e7f8e2a41ea2a343a1e57'
 STOCK_DATA='fef0c379e104e55e154aab12bd8dc8311846c568456f7d8bb1decb793f10e643'
 UI_DATA='83f8d8f65ed2fe9a71d3ae28368952290d949861f2fa6b8681342b18de52860a'
-UI_EXE='ab9468e76cb1a06e5b723d60d2a92a8a535d6c6afa30566f0cf922263ffd8ee8'
+UI_EXE='efbfe0903a4ad0904df0fadff02d9f72cb4c1da5acfd77c8dbc63772e79703fa'
 def sha(buf):return hashlib.sha256(buf).hexdigest()
 def u(buf,k):return struct.unpack_from('<I',buf,k)[0]
 def font_offsets(buf):

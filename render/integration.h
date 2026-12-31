@@ -127,6 +127,41 @@ WORLD_LABELS(DECLARE_LABEL)
     void *original(void*a,void*b,void*out,int n,void*args){return out;}
 OTHER_LABELS(STUB_LABEL)
 #endif
+enum { TAG_SIMPLE=1, TAG_SPEECH=2 };
+static void labelOffset(const Shift *shift){
+    for(int i=0;i<path.count;i++)
+        overlay.correction[i]=shift?shift->pixels[i]:(Point){0,0};
+}
+static unsigned speakerId(const UiValue *v){
+    // YYC may encode other.id as an instance reference or an exact integer.
+    // Never follow pointers or treat an object resource as an instance.
+    if(!v)return 0;
+    if((v->kind&0xffffffu)==15){
+        const unsigned long long ref=*(const unsigned long long*)v;
+        return (ref>>32)==0x04000001u?(unsigned)ref:0;
+    }
+    double d=coordinate(v);
+    return d>=100000&&d<=2147483647.0&&d==(unsigned)d?(unsigned)d:0;
+}
+// GUIdrawSpeech loops over SPEECH instances. The outer GUI self is not
+// the speaker. SPEECH.Step copies papi.x/y, and this checked call queries
+// instance_exists(papi) immediately before each bubble's first draw.
+UiValue *speechOwner(void *a,void *b,UiValue *out,int n,unsigned fn,UiValue **args){
+    if(overlay.inTag==TAG_SPEECH&&!overlay.failed){
+        unsigned id=speakerId(n==1&&args?args[0]:0);
+        const Shift *shift=0;
+        if(!mirror.failed&&id>=100000&&id<=0x7fffffffu){
+            if(heroMotion&&id==protagonist.id)shift=&motionLabels.hero;
+            else for(unsigned j=0;j<motionLabels.total;j++)
+                if(motionLabels.id[j]==id){shift=&motionLabels.shift[j];break;}
+        }
+        // Finish the previous speaker's backing and glyphs together.
+        // Unknown and stationary speakers only inherit the camera pan.
+        flushBatch();
+        labelOffset(shift);
+    }
+    return dispatch(a,b,out,n,fn,args);
+}
 static int enterLabel(void *subject,unsigned *category,int correct){
     tagStats.calls++;
     // The standalone level-up event can precede SYSTEM lighting. Never
@@ -134,26 +169,27 @@ static int enterLabel(void *subject,unsigned *category,int correct){
     if(gpu.separated&&!saved&&category!=&tagStats.level)captureWorld(4);
     if(!path.enabled||saved!=1||!correct||overlay.failed||overlay.inTag)return 0;
     int actor=category==&tagStats.actor||category==&tagStats.npc;
-    if(!path.cameraMoving&&(!actor||!motionLabels.total))return 0;
+    int speech=category==&tagStats.speech;
+    if(!path.cameraMoving&&!(actor&&motionLabels.total)&&
+       !(speech&&(heroMotion||motionLabels.total)))return 0;
     if(!overlay.context||overlay.context!=CTX){
         if(path.cameraMoving){tagStats.errors++;unsafeStep=1;}
         return 0;
     }
-    int follows=0;
-    for(int i=0;i<path.count;i++)overlay.correction[i]=(Point){0,0};
+    const Shift *follow=0;
     if(actor&&!mirror.failed){
         for(unsigned j=0;j<motionLabels.total;j++){
             if(motionLabels.key[j]!=(uintptr_t)subject)continue;
-            for(int i=0;i<path.count;i++)overlay.correction[i]=motionLabels.shift[j].pixels[i];
-            follows=1;break;
+            follow=&motionLabels.shift[j];break;
         }
     }
-    if(!path.cameraMoving&&!follows)return 0;
+    if(!path.cameraMoving&&!follow&&!speech)return 0;
     flushBatch();
     if(overlay.failed)return 0;
-    overlay.inTag=1;
+    labelOffset(follow);
+    overlay.inTag=speech?TAG_SPEECH:TAG_SIMPLE;
     overlay.lockX=overlay.lockY=0;
-    return follows?2:1;
+    return follow?2:1;
 }
 #define WRAP_LABEL(sample,original,argc,stats) \
     void *sample(void *a,void *b,void *out,int count,void *argv){ \
@@ -172,9 +208,10 @@ WORLD_LABELS(WRAP_LABEL)
 // Both original blits remain in screen space, as does the mouse cursor.
 UiValue *fixedCard(void *a,void *b,UiValue *out,int n,unsigned id,UiValue **args){
     if(!overlay.inTag||n!=8)return dispatch(a,b,out,n,id,args);
+    int tag=overlay.inTag;
     flushBatch();overlay.inTag=0;
     UiValue *result=dispatch(a,b,out,n,id,args);
-    flushBatch();overlay.inTag=1;
+    flushBatch();overlay.inTag=tag;
     return result;
 }
 void *sampleBar(void *a,void *b,void *out,int count,void *argv){

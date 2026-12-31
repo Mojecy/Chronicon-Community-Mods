@@ -97,7 +97,7 @@ namespace ChroniconCommunity
         }
         private static string Expected(int mode,int file)
         {
-            return file==0?Catalog.Exe[mode]:Catalog.Data[mode>>1];
+            return file==0?(mode<4?Catalog.Exe[mode]:FxCatalog.Exe[mode-12]):Catalog.Data[(mode&2)>>1];
         }
         private static void Stopped()
         {
@@ -109,14 +109,25 @@ namespace ChroniconCommunity
         {
             return Path.Combine(root,Backup,Files[file]+".original");
         }
+        internal static int ExecutableMode(string digest)
+        {
+            // Changes confined to UI builds can leave other variants identical.
+            // Prefer the current release in that case to avoid repeated upgrades.
+            int i=Array.IndexOf(Catalog.Exe,digest);
+            if(i>=0)return i;
+            i=Array.IndexOf(FxCatalog.Exe,digest);
+            if(i>=0)return 12+i;
+            i=Array.IndexOf(LegacyCatalog.Basic,digest);
+            if(i>=0)return Mode.Legacy+1+i;
+            i=Array.IndexOf(LegacyCatalog.Fx,digest);
+            if(i>=0)return Mode.Legacy+12+i;
+            i=Array.IndexOf(Beta10,digest);
+            return i>=0 ? 5+i : -1;
+        }
         private static string[] Identify(string root,out int mode,bool repair)
         {
             string[] live={Digest(Path.Combine(root,Files[0])),Digest(Path.Combine(root,Files[1]))};
-            mode=Array.IndexOf(Catalog.Exe,live[0]);
-            if(mode<0){
-                int previous=Array.IndexOf(Beta10,live[0]);
-                if(previous>=0)mode=5+previous;
-            }
+            mode=ExecutableMode(live[0]);
             int data=Array.IndexOf(Catalog.Data,live[1]);
             if(mode<0||data<0)throw new IOException(Foreign);
             for(int k=0;k<2;k++){
@@ -198,7 +209,7 @@ namespace ChroniconCommunity
         }
         public static void Apply(string path,int mode)
         {
-            if(mode<0||mode>3)throw new ArgumentOutOfRangeException("mode");
+            if(!Mode.Valid(mode))throw new ArgumentOutOfRangeException("mode");
             using(var gate=new Mutex(false,@"Local\Chronicon_UI4K_27687625")){
                 bool acquired=false;
                 try {
@@ -226,6 +237,20 @@ namespace ChroniconCommunity
                     if(before[i]==Expected(mode,i))continue;
                     tmp[i]=Unique(root);prev[i]=Unique(root);
                     if(Expected(mode,i)==Expected(0,i))File.Copy(Original(root,i),tmp[i],false);
+                    else if(i==0 && mode>=12) {
+                        Expand(Original(root,i),tmp[i],"fx"+(mode&3)+".gz");
+                        // Only tune the local staging copy. Verify its complete hash before replacement.
+                        using(var f=new FileStream(tmp[i],FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
+                            int pos=FxCatalog.Position[mode&3];
+                            if(pos<=0 || pos+2>f.Length)throw new InvalidDataException();
+                            f.Position=pos;
+                            if(f.ReadByte()!=100 || f.ReadByte()!=100)throw new InvalidDataException();
+                            f.Position=pos;
+                            f.WriteByte((byte)Mode.Player(mode));
+                            f.WriteByte((byte)Mode.Summon(mode));
+                            f.Flush(true);
+                        }
+                    }
                     else Expand(Original(root,i),tmp[i],i==0?Pieces[mode]:"atlas.gz");
                     Verify(tmp[i],Expected(mode,i));
                 }

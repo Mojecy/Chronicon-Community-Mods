@@ -1,22 +1,36 @@
 # Chronicon Community Mods
 
-[**Download v1.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.1-beta) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.2.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.1-beta) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
-Two optional mods for [Chronicon on Steam](https://store.steampowered.com/app/375480/Chronicon/). This unofficial beta requires **Windows x64, version 1.63.2, build 27687625**. You need your own copy of the game.
+Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial beta requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
 
-![Bilingual installer with individual toggles for both mods](installer-en.png)
+## What's new in v1.2.1
+
+- Stack counts now sit on their status icons when using the HD font.
+- Speech bubbles and text follow each speaker during interpolated frames.
+- Since the last public release, v1.1, the installer has gained separate controls for player and summon effects.
+
+![Installer showing Player 50% and Summons 25%](installer-en.png)
 
 ## Install
 
-1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.1-beta/Chronicon-Community-Mods-1.1-beta.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
+1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
 2. Extract the archive and run `ChroniconMods.exe`. Check the detected game folder. If necessary, select the folder containing `Chronicon.exe` and `data.win`.
-3. Select either or both mods and choose **Apply changes**. Wait for verification, then launch from Steam. Keep the original backups when upgrading from community 1.0 Beta. Restore original files first if you use another patch that changes the same files.
+3. Choose your components and select **Apply changes**. Users of community versions 1.0, 1.1 and 1.2 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
+
+## Combat effects
+
+Try **Player 100% / Summons 25%** to keep your shots while reducing drone flashes. Try **50% / 25%** to dim both. The percentages scale opacity on supported layers. Set both to 100% to disable dimming.
+
+This experimental feature targets identifiable friendly projectiles, firing effects, explosions and lights. It leaves enemy warnings and unknown sources alone. Some drone barrels share a layer with muzzle flashes. In-game coverage is still under test. Disable dimming and report any changes to enemy warnings.
+
+The optional **Comfort preset** changes global flash, shake, bloom and heat effects. Leave it off for selective dimming alone.
 
 ## High refresh rate
 
 Use a **120–240 Hz** display mode with **VSync enabled** and a single viewport. This requires Direct3D 11 feature level 11.0. The renderer interpolates camera movement, supported characters and world labels between 60 game updates per second. Sprite animations retain their original poses. Loss of focus, split screen, disabled VSync and unsupported refresh rates return to native presentation.
 
-**240 Hz is experimental.** Two synthetic 4K runs averaged 240.01 and 239.99 offscreen submissions per second. Submission intervals reached 11.356 ms under load. Physical 240 Hz output still needs testing. CPU usage can increase above 180 Hz. Try 144 or 165 Hz if needed.
+**240 Hz is experimental.** Offscreen 4K tests checked actor and speech alignment at 120, 144, 160, 165 and 240 Hz. Physical display output and busy combat still need in-game verification. [Test details](../TESTS.md)
 
 ## Simplified Chinese UI
 
@@ -32,7 +46,7 @@ Other resolutions retain native layout scaling. This mod also uses borderless fu
 
 ## 4K screenshots
 
-The original is on the left and the modded game is on the right. Select any image to view the **3840 × 2160** original.
+These v1.1 screenshots illustrate the Chinese UI. The original is on the left and the modded game is on the right. Select any image to view the **3840 × 2160** original.
 
 ### Main menu
 
@@ -76,7 +90,7 @@ The entrance view with the mods enabled shows the area title, guard labels, ques
 
 ## Restore and report issues
 
-Exit the game and click **Restore original** before uninstalling or updating the game. Preserve `ChroniconModBackup-27687625` in the game directory. The installer leaves save files alone.
+Exit the game and click **Restore original** before uninstalling or updating the game. Preserve `ChroniconModBackup-27687625` in the game directory. The installer leaves save files alone. If you enabled the comfort preset, select **Undo preset** separately.
 
 [Report issues](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new) with the game build, GPU, display settings and steps to reproduce. For motion issues, include a few relevant lines from `Motion.log`. Keep personal information, game files, backups and saves private.
 

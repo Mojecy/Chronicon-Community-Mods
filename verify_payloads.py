@@ -38,6 +38,7 @@ def main():
     p.add_argument('clean_exe',type=Path)
     p.add_argument('clean_data',type=Path)
     p.add_argument('--write-ui-base',action='store_true',help='Create a developer-only intermediate in this directory, never overwrite')
+    p.add_argument('--write-ui-data',action='store_true',help='Create a verified local atlas for make_patch.py, never overwrite')
     args=p.parse_args()
     assert len(CATALOG)==6
     exe=args.clean_exe.read_bytes()
@@ -48,7 +49,9 @@ def main():
     del exe
     data=args.clean_data.read_bytes()
     assert digest(data)==CATALOG[4],'Unsupported data.win'
-    reconstruct('atlas',data,CATALOG[5])
+    atlas=reconstruct('atlas',data,CATALOG[5])
+    if args.write_ui_data:
+        with (HERE/'ui-atlas.bin').open('xb') as f:f.write(atlas)
     if args.write_ui_base:
         with (HERE/'ui-intermediate.bin').open('xb') as f:f.write(u)
 if __name__=='__main__':
