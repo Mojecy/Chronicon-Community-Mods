@@ -1,9 +1,11 @@
-﻿Chronicon Community Mods  /  1.2.1 beta
+﻿Chronicon Community Mods  /  1.2.2 RC1
 Combat effects  +  High refresh rate  +  Simplified Chinese UI
 
 Fixes
-  The UI now draws stack counts on their status icons. Combat text is preserved.
-  Speech bubbles and their text follow individual speakers at high refresh rates.
+  Fixes motion blur and ghosting in areas with heat distortion at high refresh
+  rates. The heat effect stays on. You can skip this update if you are running
+  1.2.1 without high refresh rate. To roll back, restore the original game with
+  this installer before applying an older release.
 
 Requirements
   Steam for Windows x64, game version 1.63.2, build 27687625.
@@ -13,7 +15,7 @@ Requirements
 
 Installation
   1. Close the game and wait for Steam downloads to finish. If upgrading from
-     community 1.0, 1.1 or 1.2, keep the backups. For any other patch, restore the
+     community 1.0, 1.1, 1.2 or 1.2.1, keep the backups. For any other patch, restore the
      original files using the tool that installed it.
   2. Extract the ZIP and open ChroniconMods.exe. Check the detected location.
      If necessary, browse to the folder containing Chronicon.exe and data.win.
@@ -107,7 +109,7 @@ Backups and recovery
     second. It does not prove every submission was displayed. Never post game
     files, backups or saves.
 
-Unofficial community beta. A local copy of Chronicon is required.
+Unofficial community release candidate. A local copy of Chronicon is required.
 Game page  https://store.steampowered.com/app/375480/Chronicon/
 Noto Sans SC and Noto Serif SC notices and the SIL OFL 1.1 are in FONT-NOTICES.txt.
 License text  https://openfontlicense.org/open-font-license-official-text/

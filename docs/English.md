@@ -1,22 +1,22 @@
 # Chronicon Community Mods
 
-[**Download v1.2.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.1-beta) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.2.2 RC1**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.2-rc1) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
-Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial beta requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
+Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial release candidate requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
 
-## What's new in v1.2.1
+## What's new in v1.2.2 RC1
 
-- Stack counts now sit on their status icons when using the HD font.
-- Speech bubbles and text follow each speaker during interpolated frames.
-- Since the last public release, v1.1, the installer has gained separate controls for player and summon effects.
+High refresh rate now keeps the character in sync with camera movement in areas with heat distortion. The fix resolved movement blur in an in-game retest with the heat effect enabled. Game logic still runs at 60 Hz.
+
+Upgrading from 1.2.1? Keep the original backups, leave the detected components and dimming levels selected, and click **Apply changes**. You can skip this release if you do not use high refresh rate.
 
 ![Installer showing Player 50% and Summons 25%](installer-en.png)
 
 ## Install
 
-1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
+1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
 2. Extract the archive and run `ChroniconMods.exe`. Check the detected game folder. If necessary, select the folder containing `Chronicon.exe` and `data.win`.
-3. Choose your components and select **Apply changes**. Users of community versions 1.0, 1.1 and 1.2 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
+3. Choose your components and select **Apply changes**. Users of community versions 1.0, 1.1, 1.2 and 1.2.1 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
 
 ## Combat effects
 
@@ -30,7 +30,7 @@ The optional **Comfort preset** changes global flash, shake, bloom and heat effe
 
 Use a **120–240 Hz** display mode with **VSync enabled** and a single viewport. This requires Direct3D 11 feature level 11.0. The renderer interpolates camera movement, supported characters and world labels between 60 game updates per second. Sprite animations retain their original poses. Loss of focus, split screen, disabled VSync and unsupported refresh rates return to native presentation.
 
-**240 Hz is experimental.** Offscreen 4K tests checked actor and speech alignment at 120, 144, 160, 165 and 240 Hz. Physical display output and busy combat still need in-game verification. [Test details](../TESTS.md)
+**240 Hz is experimental.** Offscreen 4K tests in v1.2.1 checked actor and speech alignment at 120, 144, 160, 165 and 240 Hz. Other display configurations and busy combat still need in-game verification. [Test details](../TESTS.md)
 
 ## Simplified Chinese UI
 

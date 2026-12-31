@@ -1,4 +1,4 @@
-// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog}.cs.
+// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog}.cs.
 // Runs against the generated manifests only. Never launches or patches a game.
 using System;
 using System.Text;
@@ -28,10 +28,23 @@ namespace ChroniconCommunity {
                     Require(Mode.Earlier(i)==previous && !(previous && Mode.Valid(i)),"Invalid recognition state "+i);
                 }
                 for(int i=5;i<=7;i++)Require(Mode.Selected(i)==i-4,"1.0 selection "+i);
-                int upgrades=0,same=0;
+                Require(PrevCatalog.Exe.Length==4 && PrevFxCatalog.Exe.Length==60,"1.2.1 catalog sizes");
+                using(var sha=SHA256.Create()){
+                    string prior=String.Concat(PrevCatalog.Exe)+String.Concat(PrevFxCatalog.Exe);
+                    byte[] hash=sha.ComputeHash(Encoding.ASCII.GetBytes(prior));
+                    Require(BitConverter.ToString(hash).Replace("-","").ToLowerInvariant()==
+                        "4bce0fe94f5481bf4be8ecfd0aad55b0e7e3dfdba151ab1cb8b6e6b6bfcf945d","1.2.1 catalog changed");
+                }
+                int upgrades=0,same=0,from121=0;
                 for(int i=0;i<=71;i++)if(Mode.Valid(i)){
                     string current=i<4?Catalog.Exe[i]:FxCatalog.Exe[i-12];
                     Require(Patch.ExecutableMode(current)==i && Mode.Selected(i)==i,"Current mode "+i);
+                    string prior=i<4?PrevCatalog.Exe[i]:PrevFxCatalog.Exe[i-12];
+                    int before=Patch.ExecutableMode(prior);
+                    Require(Mode.Selected(before)==i,"1.2.1 selection "+i);
+                    Require(Mode.Earlier(before)==((i&1)!=0),"Only high refresh should upgrade "+i);
+                    if(Mode.Earlier(before))from121++;
+                    if(i>=12)Require(Mode.Make(i&3,Mode.Player(i),Mode.Summon(i))==i,"FX levels "+i);
                     if(i==0)continue;
                     string previous=i<4?LegacyCatalog.Basic[i-1]:LegacyCatalog.Fx[i-12];
                     int detected=Patch.ExecutableMode(previous);
@@ -41,7 +54,8 @@ namespace ChroniconCommunity {
                     if(Mode.Earlier(detected))upgrades++;else same++;
                 }
                 Require(upgrades+same==63,"Legacy coverage");
-                Console.WriteLine("PASS 1.2.1 upgrades={0} unchanged={1} current=64",upgrades,same);
+                Require(from121==32,"1.2.1 high refresh variants");
+                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=32 unchanged=32, current=64",upgrades,same);
                 return 0;
             }catch(Exception ex){
                 Console.Error.WriteLine(ex.Message);

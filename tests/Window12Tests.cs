@@ -160,7 +160,7 @@ foreach(bool zh in new bool[]{true,false}){
   for(int i=1;i<=71;i++)if(Mode.Valid(i)){
      Patch.state=Mode.Legacy+i;Run(-1);
      Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==(i>=12),"previous selections "+i);
-     Assert(((string)Call("StateText")).Contains("1.2.1"),"upgrade hint "+i);
+     Assert(((string)Call("StateText")).Contains(zh?"热浪地图修复":"heat distortion fix"),"upgrade hint "+i);
      if(i==3||i==67){
         Capture(tag+"-upgrade-"+i);
         int writes=Patch.writes;Run(i);

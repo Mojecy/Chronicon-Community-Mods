@@ -1,4 +1,4 @@
-# Chronicon 社区模组 1.2.1 beta
+# Chronicon 社区模组 1.2.2 RC1
 
 ## 直接编译安装器
 
@@ -38,11 +38,15 @@ python -B render/verify_fx.py
 python -B build_installer.py
 ```
 
-`make_patch.py` 更新三份基础组件差分、字形资源差分和校验表。`make_fx.py` 更新四份减光差分和 60 种设置的 SHA-256。旧版识别表保存在 `installer/LegacyCatalog.cs`。不要覆盖旧表。中间文件只供本地重建，已存在时脚本会中止。修改中文 UI 代码后，需先核查生成结果，再更新 `make_patch.py` 的 UI_EXE 校验值。
+`make_patch.py` 更新三份基础组件差分、字形资源差分和校验表。`make_fx.py` 更新四份减光差分和 60 种设置的 SHA-256。旧版识别表保存在 `installer/LegacyCatalog.cs`、`installer/PrevCatalog.cs` 和 `installer/PrevFxCatalog.cs`。不要覆盖旧表。中间文件只供本地重建，已存在时脚本会中止。修改中文 UI 代码后，需先核查生成结果，再更新 `make_patch.py` 的 UI_EXE 校验值。
 
 普通文字的纵坐标计算在 `render/glyph_y.py`，只用于中文 UI。高刷对话在 `render/speech_sites.py` 和 `render/integration.h`，仅在绘制气泡时查找当前帧已接受的角色位移。安装器、渲染地址和分类均与指定游戏构建绑定。
 
 ## 离线回归
+
+热浪场景可以单独运行。在开发包根目录执行 `python -B tests/input_tests.py`，需要 Windows x64、D3DCompiler_47、D3D11 WARP 和 Zig（在 PATH 中或设置 `ZIG` 为绝对路径）。脚本在临时目录编译测试着色器和场景，不需要游戏文件。传入另一个版本的 `render` 目录可以做对照，例如 `python -B tests/input_tests.py ..\v1.2.1\render`。每种分辨率应输出 `RESULT failed=0/6`。
+
+以下完整回归在重建组件后运行。
 
 ```powershell
 Push-Location render
@@ -55,7 +59,7 @@ foreach ($hz in 120,144,160,165,240) {
 & .\test_friendly.exe
 Pop-Location
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /codepage:65001 /platform:x64 /out:stage\Upgrade121Tests.exe tests\Upgrade121Tests.cs installer\Patch.cs installer\Mode.cs installer\Catalog.cs installer\FxCatalog.cs installer\LegacyCatalog.cs
+& $csc /nologo /codepage:65001 /platform:x64 /out:stage\Upgrade121Tests.exe tests\Upgrade121Tests.cs installer\Patch.cs installer\Mode.cs installer\Catalog.cs installer\FxCatalog.cs installer\LegacyCatalog.cs installer\PrevCatalog.cs installer\PrevFxCatalog.cs
 & .\stage\Upgrade121Tests.exe
 & $csc /nologo /codepage:65001 /out:stage\ComfortTests.exe tests\ComfortTests.cs installer\Comfort.cs
 & .\stage\ComfortTests.exe

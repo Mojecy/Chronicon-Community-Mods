@@ -1,2 +1,2 @@
-4cb467b4fd8fe897859a7971b21a90b997bb6bde962da30150423ea1eab7e6b7  Chronicon-Community-Mods-1.2.1-beta.zip
-22b456fef5f044a61898f17c7eb2c5d64c495ea9499628831afdc1f5cd0e72ce  Chronicon-Community-DevKit-1.2.1-beta.zip
+2ed4c885a8cd4dd9f96e83871d49c70ce6d91525c93e3ccbdc7d922ce3894c34  Chronicon-Community-Mods-1.2.2-rc1.zip
+883401f72fc88c9e64a1a539007236adcab18a5769f1a91c1ba6a2aeac621a25  Chronicon-Community-DevKit-1.2.2-rc1.zip

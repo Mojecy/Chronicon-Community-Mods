@@ -147,7 +147,8 @@ static int freezeVertices(ID3D11DeviceContext *c,Packet *p,UINT first){
     return 1;
 }
 static int capturePacket(ID3D11DeviceContext *c,Bank *to,UINT n,UINT first,
-                         unsigned begin,const D3D11_VIEWPORT *vp,const Shift *shift){
+                         unsigned begin,const D3D11_VIEWPORT *vp,const Shift *shift,
+                         ID3D11ShaderResourceView **views,Bank *const *sources){
     if(stream.count>=MAX_MIRROR_DRAWS)return packetError(5);
     Packet *p=stream.packets+stream.count++;
     p->vertices=n;p->begin=begin;p->bank=to;
@@ -160,7 +161,9 @@ static int capturePacket(ID3D11DeviceContext *c,Bank *to,UINT n,UINT first,
     ID3D11DeviceContext_PSGetShader(c,&p->ps,0,0);
     ID3D11DeviceContext_RSGetState(c,&p->rs);
     ID3D11DeviceContext_OMGetBlendState(c,&p->blend,p->blendFactor,&p->mask);
-    ID3D11DeviceContext_PSGetShaderResources(c,0,SAMP,p->srv);
+    // Take ownership of all queried views together, including on failure.
+    // resetStream releases the packet. The caller releases unclaimed views.
+    for(unsigned i=0;i<SAMP;i++){p->srv[i]=views[i];views[i]=0;}
     ID3D11DeviceContext_PSGetSamplers(c,0,SAMP,p->samplers);
     if(!p->vs||!p->ps||p->topology==D3D11_PRIMITIVE_TOPOLOGY_UNDEFINED)return packetError(6);
     p->rects=0;
@@ -176,20 +179,15 @@ static int capturePacket(ID3D11DeviceContext *c,Bank *to,UINT n,UINT first,
     for(unsigned i=0;i<SAMP;i++){
         ID3D11ShaderResourceView *slot=p->srv[i];
         if(!slot)continue;
-        ID3D11Resource *input=0;
-        ID3D11ShaderResourceView_GetResource(slot,&input);
-        Bank *b=lookupBank(input);
+        Bank *b=sources[i];
         if(!b){
+            ID3D11Resource *input=0;
+            ID3D11ShaderResourceView_GetResource(slot,&input);
             int saved=input&&preserveInput(c,input,p->srv+i);
             DROP(input);
             if(!saved)return packetError(10);
             continue;
         }
-        DROP(input);
-        if(b==mirror.lightPlane&&b!=to)mirror.lightConsumed=1;
-        D3D11_SHADER_RESOURCE_VIEW_DESC sv;
-        ID3D11ShaderResourceView_GetDesc(slot,&sv);
-        if(to==b||sv.ViewDimension!=D3D11_SRV_DIMENSION_TEXTURE2D||sv.Format!=b->snap[CONTROL].format)return packetError(8);
         DROP(p->srv[i]);
         p->srv[i]=b->snap[CONTROL].srv;
         ID3D11ShaderResourceView_AddRef(p->srv[i]);

@@ -391,8 +391,7 @@ namespace ChroniconCommunity
                 return T("操作未完成。请查看详情并重新检查。","Could not finish. See details, then recheck.");
             }
             if(Mode.Earlier(active)){
-                string old=active<Mode.Legacy?"1.0":Mode.Selected(active)<12?"1.1 / 1.2":"1.2";
-                return T("检测到 "+old+" 版。点击“应用更改”升级到 1.2.1。","Version "+old+" detected. Select Apply changes to upgrade to 1.2.1.");
+                return T("检测到旧版。保留原有选项，点击“应用更改”试用热浪地图修复。","Previous version detected. Keep your selections and apply the heat distortion fix.");
             }
             if(active==RestoreOnly)return T("安装中断，已验证原版备份。请先恢复原版。","Installation interrupted. Backup verified. Restore the original game first.");
             if(active<0)return String.IsNullOrWhiteSpace(path.Text)?
@@ -590,7 +589,7 @@ namespace ChroniconCommunity
             int x=105+Measure(g,"Chronicon",31,Brand)+16;
             string sub=T("社区模组","Community Mods");
             TextAt(g,sub,Gold,19,R(x,12,210,39),Strong);
-            Chip(g,"v1.2.1 beta",Gold,x+Measure(g,sub,19,Strong)+14,21);
+            Chip(g,"v1.2.2 RC1",Gold,x+Measure(g,sub,19,Strong)+14,21);
             TextAt(g,"Steam   /   Windows x64   /   1.63.2   /   Build 27687625",Dim,13,R(107,49,480,22));
         }
         protected override void OnPaint(PaintEventArgs e)

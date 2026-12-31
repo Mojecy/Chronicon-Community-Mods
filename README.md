@@ -1,6 +1,6 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.2.1 Beta**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.1-beta) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.2 RC1**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.2-rc1) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。
 
@@ -8,19 +8,19 @@
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
-## v1.2.1 更新
+## v1.2.2 RC1 更新
 
-- **状态层数归位**。修复高清小号数字跑到屏幕上方的问题。层数显示在对应状态图标上，保留正常战斗飘字。
-- **移动时台词跟随说话者**。高刷补帧时，头顶气泡和文字与角色使用同一份位移，避免边走边说时抖动。
-- **战斗特效减光**。与上次公开发布的 1.1 版相比，新增自身和召唤物两组独立档位。该功能仍在测试中。
+**开着热浪跑图，角色也能保持清晰。** 修复了开启高刷新率后，在兽人荒原等热浪地图移动时人物发糊、出现重影的问题。热浪效果保留，游戏逻辑仍为 60 Hz。兽人荒原已实机复测通过。
+
+从 1.2.1 升级时，保留原备份和已选组件，点击 **应用更改** 即可。简中 UI 和战斗特效减光档位沿用原选择。没有启用高刷新率的 1.2.1 用户可以跳过本次更新。
 
 ![中英文安装器，示例选择自身 50%、召唤物 25%](docs/installer-zh.png)
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.1-beta.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.1-beta/Chronicon-Community-Mods-1.2.1-beta.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.2-rc1.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。社区版 1.0、1.1 和 1.2 用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。社区版 1.0、1.1、1.2 和 1.2.1 用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
 
 ## 战斗特效减光
 
@@ -36,7 +36,7 @@
 
 游戏逻辑维持每秒 60 次更新。镜头、角色和可跟踪物件的位置会在两次更新之间插值。NPC 名牌、守卫喊话和季节活动入口文字随镜头移动。精灵动作保留原动画帧。失焦、分屏、关闭垂直同步或刷新率超出范围时，恢复原版输出。
 
-**240 Hz 为实验性支持。** 本版已在 4K 离屏场景检查 120、144、160、165 和 240 Hz 的角色与台词位置。实际显示器输出和密集战斗仍需实机验证。[查看测试记录](TESTS.md)
+**240 Hz 为实验性支持。** 1.2.1 已在 4K 离屏场景检查 120、144、160、165 和 240 Hz 的角色与台词位置。其他显示配置和密集战斗表现仍需实机验证。[查看测试记录](TESTS.md)
 
 ## 简体中文界面
 

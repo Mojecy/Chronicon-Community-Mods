@@ -142,8 +142,9 @@ static void replicate(ID3D11DeviceContext *c,UINT n,UINT first){
     // on one original Draw. No write to any engine-owned depth buffer.
     ID3D11RenderTargetView *rt[8];
     ID3D11DepthStencilView *ds=0;
-    ID3D11Resource *dest=0,*input=0;
-    ID3D11ShaderResourceView *slot=0;
+    ID3D11Resource *dest=0;
+    ID3D11ShaderResourceView *views[SAMP]={0};
+    Bank *sources[SAMP]={0};
     ID3D11DeviceContext_OMGetRenderTargets(c,8,rt,&ds);
     int single=rt[0]!=0;
     for(int i=1;i<8;i++)if(rt[i]){single=0;DROP(rt[i]);}
@@ -157,12 +158,25 @@ static void replicate(ID3D11DeviceContext *c,UINT n,UINT first){
     // A player pass into a private effect surface has different coordinates.
     // Never apply a full-resolution movement offset on that target.
     if(shift&&gpu.painting&&gpu.source&&dest!=(ID3D11Resource*)gpu.source){mirror.failed=2;goto done;}
-    if(mirror.calls){
-        ID3D11DeviceContext_PSGetShaderResources(c,0,1,&slot);
-        if(slot){
-            ID3D11ShaderResourceView_GetResource(slot,&input);
-            from=lookupBank(input);
+    // A full-screen pass may use t0 for noise and t1 for the world.
+    // Discover dependencies before rejecting a new destination. A missed
+    // edge can freeze an unshifted image and still pass the control test.
+    ID3D11DeviceContext_PSGetShaderResources(c,0,SAMP,views);
+    if(mirror.calls)for(unsigned i=0;i<SAMP;i++){
+        if(!views[i])continue;
+        ID3D11Resource *input=0;
+        ID3D11ShaderResourceView_GetResource(views[i],&input);
+        Bank *b=lookupBank(input);
+        DROP(input);
+        if(!b)continue;
+        if(to==b){mirror.problem=4;mirror.failed=3;goto done;}
+        D3D11_SHADER_RESOURCE_VIEW_DESC sv;
+        ID3D11ShaderResourceView_GetDesc(views[i],&sv);
+        if(sv.ViewDimension!=D3D11_SRV_DIMENSION_TEXTURE2D||sv.Format!=b->snap[CONTROL].format){
+            mirror.failed=4;goto done;
         }
+        sources[i]=b;
+        if(!from)from=b;
     }
     if(!to&&!from&&!shift)goto done;  // independent light map or another surface
     if(!to&&mirror.calls&&!from&&(mirror.primary||mirror.lighting)){mirror.failed=2;goto done;}
@@ -180,11 +194,8 @@ static void replicate(ID3D11DeviceContext *c,UINT n,UINT first){
     if(shift&&!mirror.lighting&&to!=mirror.primary){mirror.failed=2;goto done;}
     if(from){
         if(shift){mirror.failed=2;goto done;}
-        D3D11_SHADER_RESOURCE_VIEW_DESC sv;
-        ID3D11ShaderResourceView_GetDesc(slot,&sv);
-        if(sv.ViewDimension!=D3D11_SRV_DIMENSION_TEXTURE2D||sv.Format!=from->snap[CONTROL].format){
-            mirror.failed=4;goto done;
-        }
+        for(unsigned i=0;i<SAMP;i++)
+            if(sources[i]&&sources[i]==mirror.lightPlane)mirror.lightConsumed=1;
         mirror.swaps++;
     }
     UINT nvp=1;
@@ -212,7 +223,7 @@ static void replicate(ID3D11DeviceContext *c,UINT n,UINT first){
             if(!scaled.active)mirror.shifted--;
             apply=&scaled;
         }
-        if(!capturePacket(c,to,n,first,begin,&vp,apply))mirror.failed=9;
+        if(!capturePacket(c,to,n,first,begin,&vp,apply,views,sources))mirror.failed=9;
         else mirror.calls++;
         goto done;
     }
@@ -220,7 +231,8 @@ static void replicate(ID3D11DeviceContext *c,UINT n,UINT first){
     for(int j=-1;j<mirror.count;j++){
         int k=j<0?CONTROL:j;
         ID3D11DeviceContext_OMSetRenderTargets(c,1,&to->rt[k],0);
-        if(from)ID3D11DeviceContext_PSSetShaderResources(c,0,1,&from->snap[k].srv);
+        if(from)for(unsigned i=0;i<SAMP;i++)if(sources[i])
+            ID3D11DeviceContext_PSSetShaderResources(c,i,1,&sources[i]->snap[k].srv);
         if(shift&&j>=0){
             D3D11_VIEWPORT moved=vp;
             moved.TopLeftX+=(float)mirror.shift->pixels[j].x;
@@ -230,11 +242,12 @@ static void replicate(ID3D11DeviceContext *c,UINT n,UINT first){
         ID3D11DeviceContext_Draw(c,n,first);
     }
     if(shift)ID3D11DeviceContext_RSSetViewports(c,1,&vp);
-    if(from)ID3D11DeviceContext_PSSetShaderResources(c,0,1,&slot);
+    if(from)ID3D11DeviceContext_PSSetShaderResources(c,0,SAMP,views);
     ID3D11DeviceContext_OMSetRenderTargets(c,1,rt,ds);
     ++mirror.calls;
 done:
-    DROP(slot);DROP(input);DROP(dest);DROP(ds);DROP(rt[0]);
+    for(unsigned i=0;i<SAMP;i++)DROP(views[i]);
+    DROP(dest);DROP(ds);DROP(rt[0]);
 }
 #include "overlay.h"
 void samplePrimitive(ID3D11DeviceContext *c,UINT n,UINT first){
