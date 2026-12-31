@@ -199,6 +199,19 @@ if not uiOnly:put(off,call(named['samplePrimitive'])+b'\x90')
 # All changes to font metrics, controls, colours and dialogue are confined
 # to UI builds. The FPS-only path retains the original UI instruction bytes.
 if not fpsOnly:
+ # questTrackerRefresh already drew the title at +13b7. With a blank
+ # objective (including q_dlc3_5, stage 1), its empty-string check also
+ # skipped the title measurement. Always count the measured, wrapped title.
+ # BL is the original nonempty predicate set at +13e4 and is nonvolatile
+ # throughout the measurement. Move the test into the 8-byte script line
+ # marker before the body draw. Keep the blank body skip and final gap.
+ quest=pe.get_offset_from_rva(0x19f7300)
+ assert sha(src[quest:quest+0x2c6f])=='c371d4383ed08164c618f45769618f27fabdd0b5986f49995b65fe03423a575c'
+ for pos,expected in [(0x13e4,'0fb6d8'),(0x13f3,'84db0f8499020000'),
+                      (0x1531,'c74424604a000000'),(0x1694,'c74424604c000000')]:
+  assert src[quest+pos:quest+pos+len(expected)//2]==bytes.fromhex(expected)
+ put(quest+0x13f3,bytes.fromhex('0f1f840000000000'))  # 8-byte NOP
+ put(quest+0x1531,bytes.fromhex('84db0f84')+struct.pack('<i',0x1694-0x1539))
  # Keep buff stack labels at the icon, even with quarter-scale HD digits.
  from glyph_y import GLYPH_RVA, ORIGINAL, CORRECTED
  off=pe.get_offset_from_rva(GLYPH_RVA)

@@ -1,4 +1,4 @@
-"""Use pristine EXE, pristine data.win, then a 1.0 app or unpacked 1.2, 1.2.1 1.2.2 RC1 or 1.2.3 RC1 DevKit."""
+"""Use pristine EXE, pristine data.win, then a 1.0 app or unpacked 1.2, 1.2.1 1.2.2 RC1 or 1.2.3 RC1 / RC2 DevKit."""
 import re,sys,shutil,tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -14,8 +14,9 @@ def prior_hashes(root):
     variants=[
         (legacy[2],legacy[3:],'d6b1b2c37a3eac833b035a6f710ad50a9ce8558a4ebd6b0127cbacea3c0ddf1a'),
         (manifest('PrevCatalog')[3],manifest('PrevFxCatalog'),'47132ebf169ba1433f2898f3e8a4d14eaf24c8fc098eb8a608797beb70c54198'),
-        (t.HASHES[3],manifest('Rc122FxCatalog'),'88ced87dd8a525ebdb2eabf00ead28f4880b230dcad7e9fb3a7e94470a814613'),
-        (t.HASHES[3],manifest('Rc123FxCatalog'),'fc1584e618c6cd44249935c5e817331835c627065a7bed6c4503e12b6764d0a7'),
+        (manifest('Rc123R2Catalog')[3],manifest('Rc122FxCatalog'),'88ced87dd8a525ebdb2eabf00ead28f4880b230dcad7e9fb3a7e94470a814613'),
+        (manifest('Rc123R2Catalog')[3],manifest('Rc123FxCatalog'),'fc1584e618c6cd44249935c5e817331835c627065a7bed6c4503e12b6764d0a7'),
+        (manifest('Rc123R2Catalog')[3],manifest('Rc123R2Catalog')[4:],'ca298396f9cbf0756c63603401a2a0ad61449674537440140fad40900ed03249'),
     ]
     previous=Path(root)/'installer/FxCatalog.cs'
     if not previous.exists():return variants[0] # Also support an original 1.2 pieces-only fixture.
@@ -66,6 +67,10 @@ def test_previous(sandbox,src,app,previous):
         ten[pos:pos+2]=bytes([10,10])
         assert v.digest(ten)==previous_fx[91-12]
         checks.append((91,ten,FX[91-12],['--fx','both','10','10']))
+        split=bytearray(fx)
+        split[pos:pos+2]=bytes([10,25])
+        assert v.digest(split)==previous_fx[87-12]
+        checks.append((87,split,FX[87-12],['--fx','both','10','25']))
     for mode,binary,current,args in checks:
         for dest,content in zip(pair,(binary,atlas)):
             seed=dest.with_suffix('.seed')

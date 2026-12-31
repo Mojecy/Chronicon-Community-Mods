@@ -117,6 +117,10 @@ namespace ChroniconCommunity
             if(i>=0)return i;
             i=Array.IndexOf(FxCatalog.Exe,digest);
             if(i>=0)return 12+i;
+            i=Array.IndexOf(Rc123R2Catalog.Basic,digest);
+            if(i>0)return Mode.Legacy+i;
+            i=Array.IndexOf(Rc123R2Catalog.Fx,digest);
+            if(i>=0)return Mode.Legacy+12+i;
             i=Array.IndexOf(Rc123FxCatalog.Exe,digest);
             if(i>=0)return Mode.Legacy+12+i;
             i=Array.IndexOf(Rc122FxCatalog.Exe,digest);

@@ -170,8 +170,8 @@ foreach(bool zh in new bool[]{true,false}){
   for(int i=1;i<=107;i++)if(Mode.Valid(i)){
      Patch.state=Mode.Legacy+i;Run(-1);
      Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==(i>=12),"previous selections "+i);
-     Assert(((string)Call("StateText")).Contains("1.2.3 RC2"),"upgrade hint "+i);
-     if(i==3||i==67){
+     Assert(((string)Call("StateText")).Contains("1.2.3 RC3"),"upgrade hint "+i);
+     if(i==3||i==67||i==87){
         Capture(tag+"-upgrade-"+i);
         int writes=Patch.writes;Run(i);
         Assert(Patch.state==i&&Patch.writes==writes+1&&!Enabled("apply"),"upgrade in place "+i);

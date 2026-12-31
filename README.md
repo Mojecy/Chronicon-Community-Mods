@@ -1,6 +1,6 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.2.3 RC2**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc2) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.3 RC3**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-Mods-1.2.3-rc3.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc3) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。
 
@@ -8,23 +8,29 @@
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
-## v1.2.3 RC2 测试重点
+## v1.2.3 RC3 修复右上角任务标题截断
 
-**玩劝化骑的朋友，先把「自身」调到 10%，再和 25% 对比。** 试试在同一张图拉一群怪，观察新星连爆时能否看清脚下的预警圈，以及战锤的轨迹是否还清楚。两轮请保持召唤物档位不变，关闭「舒适预设」。
+**已安装 RC2 且未启用简中界面的玩家可以跳过本次更新。** 使用简中界面的玩家升级时可保留原版备份、已选组件和减光档位。
 
-- 新增 **10%** 档。劝化光弹、战锤风暴锤尾、神圣新星、驱逐和女神化身的审判爆炸都补上了减光。RC2 还修复了驱逐的两处爆发偶尔恢复原亮度的问题。
-- 其他职业也补上了部分特效，包括龙之践踏、霜爆之箭、火焰风暴、战斧新星、光芒之矛和激光无人机的部分弹道。
-- [离线测试](TESTS.md)中，驱逐的 64 个专项用例全部通过，检查的 18 个预警、敌方效果及共用函数与原版一致。怪群里多层特效和泛光叠加后的实际观感仍待实机验证。[查看覆盖范围](FX-COVERAGE.md)
+完成航海任务后，「又回来了」第一阶段没有目标文字，右上角的追踪栏可能只显示半个标题。RC3 会为单独出现的任务标题留足高度，任务目标和进度保持原样。
+
+[离线检查](TESTS.md)覆盖 105 个任务标题和 199 条目标，其中 5 条目标为空。实际游玩中的显示效果仍待确认。
 
 ![安装器示例，自身 10%、召唤物 100%](docs/installer-zh.png)
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc2.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc3.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-Mods-1.2.3-rc3.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC1 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC2 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
 
 ## 战斗特效减光
+
+**玩劝化骑的朋友，先把「自身」调到 10%，再和 25% 对比。** 试试在同一张图拉一群怪，观察新星连爆时能否看清脚下的预警圈，以及战锤的轨迹是否还清楚。两轮请保持召唤物档位不变，关闭「舒适预设」。
+
+- 保留 **10%** 档。劝化光弹、战锤风暴锤尾、神圣新星、驱逐和女神化身的审判爆炸都补上了减光。RC2 还修复了驱逐的两处爆发偶尔恢复原亮度的问题。
+- 其他职业也补上了部分特效，包括龙之践踏、霜爆之箭、火焰风暴、战斧新星、光芒之矛和激光无人机的部分弹道。
+- [RC2 离线测试](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc2/TESTS.md)中，驱逐的 64 个专项用例全部通过，检查的 18 个预警、敌方效果及共用函数与原版一致。怪群里多层特效和泛光叠加后的实际观感仍待实机验证。[查看覆盖范围](FX-COVERAGE.md)
 
 自身和召唤物各有 **10%、25%、50%、75%、100%** 五档。数值越小，支持的特效越淡。想保留机械师的枪火，只压低无人机闪光，可以先试 **自身 100%、召唤物 25%**。两项都设为 100% 可关闭减光。
 
@@ -111,4 +117,4 @@
 
 仓库包含安装器和渲染源码、验证工具、预制的 UI 与字形图集差分。游戏文件由安装器在玩家本机生成。UI 制作工具链未全部包含。字体声明与许可仅适用于相应字体。
 
-[下载 RC2 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-DevKit-1.2.3-rc2.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)
+[下载 RC3 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-DevKit-1.2.3-rc3.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)

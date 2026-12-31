@@ -1,26 +1,32 @@
 # Chronicon Community Mods
 
-[**Download v1.2.3 RC2**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc2) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.2.3 RC3**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-Mods-1.2.3-rc3.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc3) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial release candidate requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
 
-## Testing v1.2.3 RC2
+## v1.2.3 RC3 fixes clipped quest titles
 
-**Playing a Templar? Try Player 10%, then 25% on the same map.** Keep Summons at your usual level and leave the Comfort preset off for both runs. In a pack of enemies, can you see ground warnings through repeated novas? Can you still follow the hammers?
+**RC2 users can skip this release if the Simplified Chinese UI is off.** Otherwise, keep your backup, components and effect levels when upgrading.
 
-- The new 10% setting is available for both Player and Summons. Dimming now covers more holy bolts, hammer trails, holy novas, Expulsion and Judgment bursts. RC2 fixes intermittent flashes at full brightness in both Expulsion rings.
-- Other classes gain coverage for selected effects, including firestorms, axe novas and laser drone shots. [Effect coverage](../FX-COVERAGE.md)
-- All 64 Expulsion cases passed [offline testing](../TESTS.md). The 18 enemy, warning and shared functions checked matched the original byte for byte. We still need in-game feedback on how overlapping effects and bloom affect visibility.
+After the sailing quest, the tracker could cut off the title of “又回来了” when the current step had no objective text. RC3 reserves space for the full title even when it appears alone. Quest progress stays the same.
+
+The [offline checks](../TESTS.md) covered 105 titles and 199 objectives, including five blank entries. The fix still needs confirmation in a live playthrough.
 
 ![Installer showing Player 10% and Summons 100%](installer-en.png)
 
 ## Install
 
-1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
+1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-Mods-1.2.3-rc3.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
 2. Extract the archive and run `ChroniconMods.exe`. Check the detected game folder. If necessary, select the folder containing `Chronicon.exe` and `data.win`.
-3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC1 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
+3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC2 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
 
 ## Combat effects
+
+**Playing a Templar? Try Player 10%, then 25% on the same map.** Keep Summons at your usual level and leave the Comfort preset off for both runs. In a pack of enemies, can you see ground warnings through repeated novas? Can you still follow the hammers?
+
+- The 10% setting is available for both Player and Summons. Dimming covers more holy bolts, hammer trails, holy novas, Expulsion and Judgment bursts. RC2 fixes intermittent flashes at full brightness in both Expulsion rings.
+- Dimming also covers selected effects, including firestorms, axe novas and laser drone shots. [Effect coverage](../FX-COVERAGE.md)
+- All 64 Expulsion cases passed [RC2 offline testing](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc2/TESTS.md). The 18 enemy, warning and shared functions checked matched the original byte for byte. We still need in-game feedback on how overlapping effects and bloom affect visibility.
 
 Player and Summons each offer **10%, 25%, 50%, 75% and 100%**. Lower values dim more. Try **Player 100% / Summons 25%** to keep your shots visible while reducing drone flashes. Set both to 100% to disable dimming.
 
@@ -32,7 +38,7 @@ The optional **Comfort preset** changes global flash, shake, bloom and heat effe
 
 ## High refresh rate
 
-RC2 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
+RC3 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
 
 Use a **120–240 Hz** display mode with **VSync enabled** and a single viewport. This requires Direct3D 11 feature level 11.0. The renderer interpolates camera movement, supported characters and world labels between 60 game updates per second. Sprite animations retain their original poses. Loss of focus, split screen, disabled VSync and unsupported refresh rates return to native presentation.
 
@@ -102,4 +108,4 @@ Exit the game and click **Restore original** before uninstalling or updating the
 
 The repository contains installer and renderer sources, tests and prebuilt deltas. The complete UI and font authoring pipeline is not included.
 
-[RC2 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-DevKit-1.2.3-rc2.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)
+[RC3 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-DevKit-1.2.3-rc3.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)

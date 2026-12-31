@@ -1,4 +1,4 @@
-// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog,Rc122FxCatalog,Rc123FxCatalog}.cs.
+// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog,Rc122FxCatalog,Rc123FxCatalog,Rc123R2Catalog}.cs.
 // Runs against the generated manifests only. Never launches or patches a game.
 using System;
 using System.Text;
@@ -51,11 +51,21 @@ namespace ChroniconCommunity {
                             Require(Mode.Make(b,levels[p],levels[s])==(p+s==0?b:8+16*s+4*p+b),"Old pair index");
                     }
                 }
-                int upgrades=0,same=0,from121=0,from122=0;
+                int upgrades=0,same=0,from121=0,from122=0,fromRC2=0;
+                Require(Rc123R2Catalog.Basic.Length==4 && Rc123R2Catalog.Fx.Length==96,"RC2 configuration count");
+                using(var sha=SHA256.Create()){
+                    string rc2=String.Concat(Rc123R2Catalog.Basic)+String.Concat(Rc123R2Catalog.Fx);
+                    string digest=BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(rc2))).Replace("-","").ToLowerInvariant();
+                    Require(digest=="c09bd46cd39e29964caa4bc48778c2db7d359cfb7a96d63c3b309c2b2f2feba3","RC2 catalog order and contents");
+                }
                 for(int i=0;i<=107;i++)if(Mode.Valid(i)){
                     string current=i<4?Catalog.Exe[i]:FxCatalog.Exe[i-12];
                     Require(Patch.ExecutableMode(current)==i && Mode.Selected(i)==i,"Current mode "+i);
                     Require(Mode.Make(i&3,Mode.Player(i),Mode.Summon(i))==i,"FX levels "+i);
+                    string oldRC2=i<4?Rc123R2Catalog.Basic[i]:Rc123R2Catalog.Fx[i-12];
+                    int rc2Mode=Patch.ExecutableMode(oldRC2);
+                    Require(Mode.Selected(rc2Mode)==i && Mode.Earlier(rc2Mode)==((i&2)!=0),"RC2 configuration "+i);
+                    if(Mode.Earlier(rc2Mode))fromRC2++;
                     if(i>=12){
                         int previousRc=Patch.ExecutableMode(Rc123FxCatalog.Exe[i-12]);
                         Require(previousRc==Mode.Legacy+i && Mode.Selected(previousRc)==i,"RC1 upgrade "+i);
@@ -69,7 +79,7 @@ namespace ChroniconCommunity {
                     string prior=i<4?PrevCatalog.Exe[i]:PrevFxCatalog.Exe[i-12];
                     int before=Patch.ExecutableMode(prior);
                     Require(Mode.Selected(before)==i,"1.2.1 selection "+i);
-                    Require(Mode.Earlier(before)==(i>=12||(i&1)!=0),"1.2.1 upgrade "+i);
+                    Require(Mode.Earlier(before)==(i!=0),"1.2.1 upgrade "+i);
                     if(Mode.Earlier(before))from121++;
                     if(i==0)continue;
                     string previous=i<4?LegacyCatalog.Basic[i-1]:LegacyCatalog.Fx[i-12];
@@ -80,8 +90,8 @@ namespace ChroniconCommunity {
                     if(Mode.Earlier(detected))upgrades++;else same++;
                 }
                 Require(upgrades+same==63,"Legacy coverage");
-                Require(from121==62 && from122==60,"1.2.1 / 1.2.2 RC1 upgrade coverage");
-                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=62 unchanged=2, 1.2.2 RC1 upgrades=60 unchanged=4, 1.2.3 RC1 upgrades=96 unchanged=4, current=100",upgrades,same);
+                Require(from121==63 && from122==60 && fromRC2==50,"1.2.1 / 1.2.2 RC1 upgrade coverage");
+                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=63 unchanged=1, 1.2.2 RC1 upgrades=62 unchanged=2, 1.2.3 RC1 upgrades=98 unchanged=2, RC2 upgrades=50 unchanged=50, current=100",upgrades,same);
                 return 0;
             }catch(Exception ex){
                 Console.Error.WriteLine(ex.Message);
