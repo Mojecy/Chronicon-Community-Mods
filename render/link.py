@@ -91,7 +91,10 @@ SITES = (*SITES, *SPEECH_SITES)
 for at,dest,old,new,argc,prefix in SITES:
  assert target.setdefault(old,dest)==dest
 target.update(imports)
-if usefx:target.update(fxNativeSprite=0x29870b0,fxBeginWith=0x28c0dd0)
+if usefx:
+ from particle_sites import TARGETS,sites,table
+ assert (here/'particle_table.inc').read_text('ascii')==table()
+ target.update(TARGETS,fxNativeSprite=0x29870b0,fxBeginWith=0x28c0dd0)
 symbols={}
 named={}
 i=0
@@ -156,6 +159,14 @@ for at in (0x1012c5a,0x101362b,0x1013ffb,0x10149ee):
  elif not uiOnly:put(off,call(named['sampleLamp']))
 if usefx:
  from fx_sites import EXTENDED
+ for at,kind,wrapper,old,argc,tint,api in sites():
+  off=pe.get_offset_from_rva(at)
+  assert src[off:off+5]==call(target[old]),hex(at)
+  assert b'\x41\xb9'+U(argc) in src[off-48:off],hex(at)
+  if api:
+   assert any(src[off-j:off-j+2]==b'\x8b\x05' and
+              at-j+6+struct.unpack_from('<i',src,off-j+2)[0]==api for j in range(6,56)),hex(at)
+  put(off,call(named[wrapper]))
  for at in EXTENDED:
   off=pe.get_offset_from_rva(at)
   assert src[off:off+5]==call(target['drawShadow'])

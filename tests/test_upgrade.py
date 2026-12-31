@@ -1,4 +1,4 @@
-"""Use pristine EXE, pristine data.win, then either a 1.0 app or an unpacked 1.2 DevKit."""
+"""Use pristine EXE, pristine data.win, then a 1.0 app or unpacked 1.2, 1.2.1 1.2.2 RC1 or 1.2.3 RC1 DevKit."""
 import re,sys,shutil,tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -7,8 +7,25 @@ if not __debug__:raise RuntimeError('Enable assertions')
 def hashes(files):return [t.sha(f) for f in files]
 def stamp(files):return [(f.stat().st_size, f.stat().st_mtime_ns) for f in files]
 
+def prior_hashes(root):
+    def manifest(name):
+        return re.findall('[0-9a-f]{64}',(t.HERE/'installer'/(name+'.cs')).read_text('ascii'))
+    legacy=manifest('LegacyCatalog')
+    variants=[
+        (legacy[2],legacy[3:],'d6b1b2c37a3eac833b035a6f710ad50a9ce8558a4ebd6b0127cbacea3c0ddf1a'),
+        (manifest('PrevCatalog')[3],manifest('PrevFxCatalog'),'47132ebf169ba1433f2898f3e8a4d14eaf24c8fc098eb8a608797beb70c54198'),
+        (t.HASHES[3],manifest('Rc122FxCatalog'),'88ced87dd8a525ebdb2eabf00ead28f4880b230dcad7e9fb3a7e94470a814613'),
+        (t.HASHES[3],manifest('Rc123FxCatalog'),'fc1584e618c6cd44249935c5e817331835c627065a7bed6c4503e12b6764d0a7'),
+    ]
+    previous=Path(root)/'installer/FxCatalog.cs'
+    if not previous.exists():return variants[0] # Also support an original 1.2 pieces-only fixture.
+    hashes=re.findall('[0-9a-f]{64}',previous.read_text('ascii'))
+    for variant in variants:
+        if hashes==variant[1]:return variant
+    raise ValueError('Unsupported previous FX catalog')
+
 def test_previous(sandbox,src,app,previous):
-    """Read only 1.2 deltas. Reuse a restored test_fx folder or a fresh temporary one."""
+    """Read only old deltas. Reuse a restored test_fx folder or a fresh temporary one."""
     from test_fx import FX,cli
     sys.path.insert(0,str(t.HERE))
     try:
@@ -32,24 +49,30 @@ def test_previous(sandbox,src,app,previous):
     assert all(p.resolve()==p for p in [game,backup,*pair,*backups])
     assert hashes(pair)==hashes(backups)==original
     before=stamp(backups)
-    legacy=re.findall('[0-9a-f]{64}',(t.HERE/'installer/LegacyCatalog.cs').read_text('ascii'))
+    previous_both,previous_fx,template=prior_hashes(previous)
     with patch.object(v,'HERE',Path(previous)):
         atlas=v.reconstruct('atlas',src[1].read_bytes(),t.HASHES[5])
         exe=src[0].read_bytes()
-        both=v.reconstruct('both',exe,legacy[2])
-        fx=v.reconstruct('fx3',exe,'d6b1b2c37a3eac833b035a6f710ad50a9ce8558a4ebd6b0127cbacea3c0ddf1a')
+        both=v.reconstruct('both',exe,previous_both)
+        fx=v.reconstruct('fx3',exe,template)
     marker=b'CHRVFX12\x64\x64\xaa\x55'
     assert fx.count(marker)==1
     pos=fx.index(marker)+8
     fx[pos:pos+2]=bytes([50,25])
-    assert v.digest(fx)==legacy[3+67-12]
-    for mode,binary,current,args in [(3,both,t.HASHES[3],['--both']),(67,fx,FX[67-12],['--fx','both','50','25'])]:
+    assert v.digest(fx)==previous_fx[67-12]
+    checks=[(3,both,t.HASHES[3],['--both']),(67,fx,FX[67-12],['--fx','both','50','25'])]
+    if len(previous_fx)==96:
+        ten=bytearray(fx)
+        ten[pos:pos+2]=bytes([10,10])
+        assert v.digest(ten)==previous_fx[91-12]
+        checks.append((91,ten,FX[91-12],['--fx','both','10','10']))
+    for mode,binary,current,args in checks:
         for dest,content in zip(pair,(binary,atlas)):
             seed=dest.with_suffix('.seed')
             with seed.open('xb') as out:out.write(content)
             seed.replace(dest)
         data_stamp=stamp(pair[1:])
-        cli(t.APP,game,256+mode,'--check')
+        cli(t.APP,game,mode if v.digest(binary)==current else 256+mode,'--check')
         cli(app,game,mode,*args)
         assert hashes(pair)==[current,t.HASHES[5]] and stamp(pair[1:])==data_stamp
         cli(t.APP,game,mode,'--check')

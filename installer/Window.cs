@@ -22,7 +22,7 @@ namespace ChroniconCommunity
         private readonly TextBox path;
         private readonly ActionButton language, browse, check, details, restore, apply, comfort, guide;
         private readonly Module motion, ui, effects;
-        private readonly LevelButton[] levels = new LevelButton[8];
+        private readonly LevelButton[] levels = new LevelButton[10];
         private int player = 50, summon = 50;
         private bool preset, changingPreset;
         private string presetWarning = "";
@@ -184,9 +184,9 @@ namespace ChroniconCommunity
             private bool over;
             internal LevelButton(ModWindow window, int i)
             {
-                owner=window; isPlayer=i<4; pct=(i%4+1)*25;
+                owner=window; isPlayer=i<5; pct=(i%5==0)?10:(i%5)*25;
                 Text=pct+"%"; Cursor=Cursors.Hand; TabIndex=i+8;
-                Bounds=owner.R((isPlayer?128:528)+73*(i%4),379,68,34);
+                Bounds=owner.R((isPlayer?128:528)+58*(i%5),379,55,34);
                 FlatStyle=FlatStyle.Flat; FlatAppearance.BorderSize=0;
                 SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
             }
@@ -303,10 +303,10 @@ namespace ChroniconCommunity
                 levels[i]=new LevelButton(this,i);Controls.Add(levels[i]);
             }
             Controls.Add(motion);Controls.Add(ui);Controls.Add(effects);
-            comfort=Make(ActionKind.Comfort,16,523,459,155,40,ComfortButton);
-            guide=Make(ActionKind.Guide,17,688,459,144,40,Guide);
-            restore=Make(ActionKind.Restore,18,28,546,177,44,delegate{Run(0);});
-            apply=Make(ActionKind.Apply,19,645,546,191,44,delegate{Run(Choice);});
+            comfort=Make(ActionKind.Comfort,18,523,459,155,40,ComfortButton);
+            guide=Make(ActionKind.Guide,19,688,459,144,40,Guide);
+            restore=Make(ActionKind.Restore,20,28,546,177,44,delegate{Run(0);});
+            apply=Make(ActionKind.Apply,21,645,546,191,44,delegate{Run(Choice);});
             motion.CheckedChanged+=SelectionChanged;ui.CheckedChanged+=SelectionChanged;effects.CheckedChanged+=SelectionChanged;
             tip.InitialDelay=300;tip.AutoPopDelay=15000;
             Localise();
@@ -391,7 +391,7 @@ namespace ChroniconCommunity
                 return T("操作未完成。请查看详情并重新检查。","Could not finish. See details, then recheck.");
             }
             if(Mode.Earlier(active)){
-                return T("检测到旧版。保留原有选项，点击“应用更改”试用热浪地图修复。","Previous version detected. Keep your selections and apply the heat distortion fix.");
+                return T("检测到旧版。已沿用原有选项，点击“应用更改”升级到 1.2.3 RC2。","Previous version detected. Select Apply changes to upgrade to 1.2.3 RC2 with your current settings.");
             }
             if(active==RestoreOnly)return T("安装中断，已验证原版备份。请先恢复原版。","Installation interrupted. Backup verified. Restore the original game first.");
             if(active<0)return String.IsNullOrWhiteSpace(path.Text)?
@@ -419,10 +419,10 @@ namespace ChroniconCommunity
         private void Guide(object s,EventArgs e)
         {
             MessageBox.Show(this,T(
-                "战斗特效减光\r\n数值表示特效保留比例。25% 最淡，100% 保留原样。两项均为 100% 会停用减光。仅支持部分己方特效，敌方预警和未识别效果不处理。\r\n\r\n"+
+                "战斗特效减光\r\n数值表示特效保留比例。10% 最淡，100% 保留原样。两项均为 100% 会停用减光。仅支持部分己方特效，敌方预警和未识别效果不处理。\r\n\r\n"+
                 "舒适预设（可选）\r\n"+PresetDescription()+" 这是游戏自身的全局设置，独立应用和还原。\r\n\r\n"+
                 "原版设置路径\r\n画面太暗 → 视频设置 → 额外环境光\r\n粒子过多 → 视频设置 → 粒子强度（全局）\r\n说明太小 → 界面设置 → 信息卡 → 提示/界面最大缩放\r\n数字过多 → 界面设置 → 浮动文本和数字",
-                "Combat effects\r\n25% keeps the least, 100% keeps the original. Both at 100% disable dimming. Only selected friendly effects are supported. Enemy warnings and unknown sources are left alone.\r\n\r\n"+
+                "Combat effects\r\n10% keeps the least, 100% keeps the original. Both at 100% disable dimming. Only selected friendly effects are supported. Enemy warnings and unknown sources are left alone.\r\n\r\n"+
                 "Optional comfort preset\r\n"+PresetDescription()+" These global game options are applied and undone separately.\r\n\r\n"+
                 "In-game settings\r\nDark areas → Video → Extra Ambient Light\r\nParticles → Video → Particle Intensity (global)\r\nSmall tooltips → Interface → Info Cards → Tooltip/Card Max Scale\r\nNumbers → Interface → Floating Text & Numbers"),
                 guide.Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
@@ -589,7 +589,7 @@ namespace ChroniconCommunity
             int x=105+Measure(g,"Chronicon",31,Brand)+16;
             string sub=T("社区模组","Community Mods");
             TextAt(g,sub,Gold,19,R(x,12,210,39),Strong);
-            Chip(g,"v1.2.2 RC1",Gold,x+Measure(g,sub,19,Strong)+14,21);
+            Chip(g,"v1.2.3 RC2",Gold,x+Measure(g,sub,19,Strong)+14,21);
             TextAt(g,"Steam   /   Windows x64   /   1.63.2   /   Build 27687625",Dim,13,R(107,49,480,22));
         }
         protected override void OnPaint(PaintEventArgs e)

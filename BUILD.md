@@ -1,4 +1,4 @@
-# Chronicon 社区模组 1.2.2 RC1
+# Chronicon 社区模组 1.2.3 RC2
 
 ## 直接编译安装器
 
@@ -38,9 +38,13 @@ python -B render/verify_fx.py
 python -B build_installer.py
 ```
 
-`make_patch.py` 更新三份基础组件差分、字形资源差分和校验表。`make_fx.py` 更新四份减光差分和 60 种设置的 SHA-256。旧版识别表保存在 `installer/LegacyCatalog.cs`、`installer/PrevCatalog.cs` 和 `installer/PrevFxCatalog.cs`。不要覆盖旧表。中间文件只供本地重建，已存在时脚本会中止。修改中文 UI 代码后，需先核查生成结果，再更新 `make_patch.py` 的 UI_EXE 校验值。
+`make_patch.py` 更新三份基础组件差分、字形资源差分和校验表。`make_fx.py` 更新四份减光差分和 96 种设置的 SHA-256。旧版识别表保存在 `installer/LegacyCatalog.cs`、`installer/PrevCatalog.cs`、`installer/PrevFxCatalog.cs` 、`installer/Rc122FxCatalog.cs` 和 `installer/Rc123FxCatalog.cs`。不要覆盖旧表。中间文件只供本地重建，已存在时脚本会中止。修改中文 UI 代码后，需先核查生成结果，再更新 `make_patch.py` 的 UI_EXE 校验值。
 
 普通文字的纵坐标计算在 `render/glyph_y.py`，只用于中文 UI。高刷对话在 `render/speech_sites.py` 和 `render/integration.h`，仅在绘制气泡时查找当前帧已接受的角色位移。安装器、渲染地址和分类均与指定游戏构建绑定。
+
+## 1.2.3 RC2 减光路径
+
+render/particle_sites.py 同时提供链接清单和运行时检查表。render/build.py 生成 particle_table.inc。修改调用清单后请先重新编译，再运行 link.py。链接步骤检查原版哈希、原调用目标、参数数量和粒子接口引用。render/particles.h 仅在匹配的调用点调整颜色。render/protected_fx.py 记录原版预警和共享函数的校验范围。运行 render/verify_fx.py 会验证四种基础组合及 96 种减光组合的哈希，并在模拟实例上检查减光和放行路径。
 
 ## 离线回归
 
@@ -59,7 +63,7 @@ foreach ($hz in 120,144,160,165,240) {
 & .\test_friendly.exe
 Pop-Location
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /codepage:65001 /platform:x64 /out:stage\Upgrade121Tests.exe tests\Upgrade121Tests.cs installer\Patch.cs installer\Mode.cs installer\Catalog.cs installer\FxCatalog.cs installer\LegacyCatalog.cs installer\PrevCatalog.cs installer\PrevFxCatalog.cs
+& $csc /nologo /codepage:65001 /platform:x64 /out:stage\Upgrade121Tests.exe tests\Upgrade121Tests.cs installer\Patch.cs installer\Mode.cs installer\Catalog.cs installer\FxCatalog.cs installer\LegacyCatalog.cs installer\PrevCatalog.cs installer\PrevFxCatalog.cs installer\Rc122FxCatalog.cs installer\Rc123FxCatalog.cs
 & .\stage\Upgrade121Tests.exe
 & $csc /nologo /codepage:65001 /out:stage\ComfortTests.exe tests\ComfortTests.cs installer\Comfort.cs
 & .\stage\ComfortTests.exe
@@ -67,19 +71,34 @@ $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 & .\stage\Window12Tests.exe
 ```
 
-最后两项安装测试会建立临时副本，需退出游戏后执行。不要把正式游戏目录作为输出目录。
+以下安装测试会建立临时副本，需退出游戏后执行。不要把正式游戏目录作为输出目录。
 
 ```powershell
 python -B tests/test_install.py $exe $data
 python -B tests/test_fx.py $exe $data
+# 如果已有解压后的 1.2.2 RC1 开发包，可以另外验证升级和还原
+python -B tests/test_upgrade.py $exe $data ..\v1.2.2-rc1
 ```
 
 ## 安装器命令行
 
-无参数打开双语界面。`--check` 仅读。其余操作会写入指定游戏目录，需先退出游戏。旧的 `--motion`、`--ui`、`--both`、`--restore` 均关闭选择性减光。新命令 `--fx` 接受基础组合 original、motion、ui 或 both，随后是自身与召唤物的保留百分比，各限 25、50、75、100。以下示例只检查当前状态。
+无参数打开双语界面。`--check` 仅读。其余操作会写入指定游戏目录，需先退出游戏。旧的 `--motion`、`--ui`、`--both`、`--restore` 均关闭选择性减光。新命令 `--fx` 接受基础组合 original、motion、ui 或 both，随后是自身与召唤物的保留百分比，各限 10、25、50、75、100。以下示例只检查当前状态。
 
 ```powershell
 & .\stage\ChroniconMods.exe --check 'C:\Games\Chronicon'
 ```
 
 舒适预设只能在图形界面单独确认。恢复原版游戏文件时不改该设置。
+
+## RC2 隔离测试
+
+按上文生成四套减光模板和档位目录后运行。需要 pefile、unicorn、numpy，开启 Python 断言。$exe 和 $data 分别指向原版 Chronicon.exe 和 data.win。输出的 sample-emissions.json 需要使用未占用的文件名。以 TESTS.md 的限制说明为准。
+
+~~~powershell
+python -B tests/expulsion.py render
+python -B tests/native/verify_native.py $exe render --strict
+python -B tests/nova/verify_nova.py $exe render --strict --matrix --dump sample-emissions.json
+python -B tests/overlap.py $exe $data sample-emissions.json
+~~~
+
+最后一项的 max_fraction 为红通道饱和占比峰值。mean_warning 与 min_warning 仅是额外叠加半透明探针的模拟读数，不代表游戏实际预警的亮度。

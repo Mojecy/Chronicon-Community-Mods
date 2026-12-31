@@ -4,7 +4,7 @@ namespace ChroniconCommunity {
     // distinct until a write has been verified, even for an unchanged selection.
     internal static class Mode {
         internal const int Legacy = 256;
-        internal static bool Valid(int mode) { return (0<=mode && mode<4) || (12<=mode && mode<=71); }
+        internal static bool Valid(int mode) { return (0<=mode && mode<4) || (12<=mode && mode<=107); }
         internal static bool Earlier(int mode) {
             return (5<=mode && mode<=7) || (mode>Legacy && Valid(mode-Legacy));
         }
@@ -12,17 +12,30 @@ namespace ChroniconCommunity {
             if(!Earlier(mode)) return mode;
             return mode<Legacy ? mode&3 : mode-Legacy;
         }
+        static readonly int[] Percent={100,75,50,25,10};
         static int Index(int pct) {
-            if (pct<25 || pct>100 || pct%25!=0) throw new ArgumentOutOfRangeException("pct","25, 50, 75, 100");
-            return (100-pct)/25;
+            int index=Array.IndexOf(Percent,pct);
+            if (index<0) throw new ArgumentOutOfRangeException("pct","10, 25, 50, 75, 100");
+            return index;
         }
         internal static int Make(int basic,int playerPct,int summonPct) {
             if (basic<0 || basic>3) throw new ArgumentOutOfRangeException("basic");
-            int level=Index(playerPct)+4*Index(summonPct);
+            // Keep the first 16 pairs compatible with 1.2 through 1.2.2.
+            // Pairs 16..20 have player=10, 21..24 have summons=10 only.
+            int p=Index(playerPct),s=Index(summonPct);
+            int level=p==4?16+s:s==4?21+p:p+4*s;
             return level==0 ? basic : 8+basic+4*level;
         }
-        internal static int Player(int mode) { return mode<12?100:100-25*((mode-8)/4%4); }
-        internal static int Summon(int mode) { return mode<12?100:100-25*((mode-8)/16); }
+        internal static int Player(int mode) {
+            if(mode<12)return 100;
+            int level=(mode-8)/4;
+            return Percent[level<16?level%4:level<21?4:level-21];
+        }
+        internal static int Summon(int mode) {
+            if(mode<12)return 100;
+            int level=(mode-8)/4;
+            return Percent[level<16?level/4:level<21?level-16:4];
+        }
         internal static string Description(int mode) {
             if (Earlier(mode)) {
                 int target=Selected(mode);

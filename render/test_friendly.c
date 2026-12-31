@@ -66,12 +66,16 @@ int main(void){
     make(0,699,0);make(1,674,0);make(2,682,2);
     Fixture *fx=make(3,331,0),*blast=make(4,491,0);
     BYTE *s=fx->inst;
-    for(unsigned a=25;a<=100;a+=25)for(unsigned b=25;b<=100;b+=25){
+    const unsigned levels[]={10,25,50,75,100};
+    for(unsigned i=0;i<5;i++)for(unsigned j=0;j<5;j++){
+        unsigned a=levels[i], b=levels[j];
         fxLevels[8]=a;fxLevels[9]=b;
         put32(s,0xb8,331);
         fx->vars[0]=ref(1,idof(0)); CHECK(shot(s,25)==a/200.f);
         fx->vars[0]=ref(1,idof(1)); CHECK(shot(s,25)==b/200.f);
         fx->vars[0]=ref(1,idof(0));
+        put32(s,0xb8,1138); CHECK(shot(s,25)==a/200.f);
+        put32(s,0xb8,1134); CHECK(light(s)==((20+4*a/5)*255+50)/100*0x010101u);
         put32(s,0xb8,1277); CHECK(shot(s,25)==b/200.f);
         put32(s,0xb8,1182); CHECK(shot(s,25)==b/200.f);
         put32(s,0xb8,1039); CHECK(shot(s,514)==b/200.f && shot(s,513)==.5f && shot(s,512)==.5f);
@@ -96,16 +100,16 @@ int main(void){
         CHECK(shot(s,25)==.5f && show(s)==.5f && light(s)==0xffffff);
     }
     put32(s,0xb8,740);
-    CHECK(light(s)==0xbfbfbf);
+    CHECK(light(s)==0x999999);
     void *self=s,*other=NULL;
     CHECK(fxExplosion(NULL,&self,&other,blast->inst)==1 && self==blast->inst && other==s);
-    CHECK(show(blast->inst)==.25f && light(blast->inst)==0xbfbfbf);
+    CHECK(show(blast->inst)==.25f && light(blast->inst)==0x999999);
     put32(s,0xb8,1277);self=s;
-    CHECK(fxExplosion(NULL,&self,&other,blast->inst)==1 && show(blast->inst)==.125f && light(blast->inst)==0x9f9f9f);
+    CHECK(fxExplosion(NULL,&self,&other,blast->inst)==1 && show(blast->inst)==.125f && light(blast->inst)==0x666666);
     put32(blast->inst,0xb4,idof(4)+512); CHECK(show(blast->inst)==.5f);
     put32(blast->inst,0xb4,idof(4)); fx->vars[1]=ref(0,21);self=s;
     CHECK(fxExplosion(NULL,&self,&other,blast->inst)==1 && show(blast->inst)==.5f && light(blast->inst)==0xffffff);
     CHECK(show(NULL)==.5f && shot(NULL,0)==.5f);
-    printf("PASS all 16 level pairs x 1480 class IDs. %u sprite, %u light, %u explosion submissions.\n",sprites,lamps,explosions);
+    printf("PASS all 25 level pairs x 1480 class IDs. %u sprite, %u light, %u explosion submissions.\n",sprites,lamps,explosions);
     return 0;
 }

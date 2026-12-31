@@ -7,6 +7,7 @@ def cli(app,root,mode,*args,fail=False):
     assert p.returncode==int(fail),(args,p.returncode,p.stdout,p.stderr)
     if p.stdout and not fail:assert p.stdout.startswith(f'OK {mode} '.encode()),(mode,p.stdout)
 def test_fx(sandbox,src,app):
+    assert len(FX)==96 and len(set(FX))==96
     game=sandbox/'Chronicon'
     game.mkdir()
     files=[game/'Chronicon.exe',game/'data.win']
@@ -19,7 +20,10 @@ def test_fx(sandbox,src,app):
     sentinel.write_bytes(b'unrelated file')
     cli(APP,game,0,'--check')
     cli(APP,game,0,'--fx','both','0','25',fail=True)
+    cli(APP,game,0,'--fx','both','5','10',fail=True)
+    cli(APP,game,0,'--fx','both','10','15',fail=True)
     cli(APP,game,0,'--fx','invalid','75','25',fail=True)
+    assert hashes()==original and not backup.exists()
     if app!=APP:
         cli(APP,game,0,'--both',fail=True)
         assert hashes()==original and not backup.exists()
@@ -27,8 +31,10 @@ def test_fx(sandbox,src,app):
     cli(app,game,3,'--both')
     assert hashes()==[HASHES[3],HASHES[5]]
     dates=[(backup/(f.name+'.original')).stat().st_mtime_ns for f in files]
-    for b,p,s in [(3,50,25),(3,100,25),(3,25,100),(3,100,100),(0,75,25),(1,50,50),(2,25,25),(3,25,25)]:
-        mode=8+b+4*((100-p)//25+4*((100-s)//25)) if p+s<200 else b
+    for b,p,s,mode in [(3,50,25,67),(3,100,25,59),(3,25,100,23),(3,100,100,3),
+                       (0,75,25,60),(1,50,50,49),(2,25,25,70),(3,25,25,71),
+                       (0,10,100,72),(1,100,10,93),(2,10,25,86),(3,25,10,107),
+                       (3,10,10,91),(3,10,100,75)]:
         kind=['original','motion','ui','both'][b]
         cli(app,game,mode,'--fx',kind,str(p),str(s))
         assert hashes()==[FX[mode-12] if mode>=12 else HASHES[b],HASHES[4+int(b>=2)]]

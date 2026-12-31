@@ -1,6 +1,6 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.2.2 RC1**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.2-rc1) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.3 RC2**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc2) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。
 
@@ -8,35 +8,41 @@
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
-## v1.2.2 RC1 更新
+## v1.2.3 RC2 测试重点
 
-**开着热浪跑图，角色也能保持清晰。** 修复了开启高刷新率后，在兽人荒原等热浪地图移动时人物发糊、出现重影的问题。热浪效果保留，游戏逻辑仍为 60 Hz。兽人荒原已实机复测通过。
+**玩劝化骑的朋友，先把「自身」调到 10%，再和 25% 对比。** 试试在同一张图拉一群怪，观察新星连爆时能否看清脚下的预警圈，以及战锤的轨迹是否还清楚。两轮请保持召唤物档位不变，关闭「舒适预设」。
 
-从 1.2.1 升级时，保留原备份和已选组件，点击 **应用更改** 即可。简中 UI 和战斗特效减光档位沿用原选择。没有启用高刷新率的 1.2.1 用户可以跳过本次更新。
+- 新增 **10%** 档。劝化光弹、战锤风暴锤尾、神圣新星、驱逐和女神化身的审判爆炸都补上了减光。RC2 还修复了驱逐的两处爆发偶尔恢复原亮度的问题。
+- 其他职业也补上了部分特效，包括龙之践踏、霜爆之箭、火焰风暴、战斧新星、光芒之矛和激光无人机的部分弹道。
+- [离线测试](TESTS.md)中，驱逐的 64 个专项用例全部通过，检查的 18 个预警、敌方效果及共用函数与原版一致。怪群里多层特效和泛光叠加后的实际观感仍待实机验证。[查看覆盖范围](FX-COVERAGE.md)
 
-![中英文安装器，示例选择自身 50%、召唤物 25%](docs/installer-zh.png)
+![安装器示例，自身 10%、召唤物 100%](docs/installer-zh.png)
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.2-rc1.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc2.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。社区版 1.0、1.1、1.2 和 1.2.1 用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC1 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
 
 ## 战斗特效减光
 
-数值表示支持的技能图层保留多少透明度。想保留自己的枪火，只压低无人机的闪光，可以先试 **自身 100%、召唤物 25%**。想同时压低枪火，可改为图中的 **50% / 25%**。两项均为 100% 时关闭减光。
+自身和召唤物各有 **10%、25%、50%、75%、100%** 五档。数值越小，支持的特效越淡。想保留机械师的枪火，只压低无人机闪光，可以先试 **自身 100%、召唤物 25%**。两项都设为 100% 可关闭减光。
 
-只调整能确认归属的部分友方弹道、开火图层、爆炸及技能光圈。敌方预警和来源不明的效果保留原绘制参数。部分无人机的炮管会跟开火闪光一起变淡。尚未逐技能实机验证，若发现预警变化，请关闭减光并反馈。
+档位控制部分友方图层的透明度或加色粒子的亮度。技能光源会保留部分地面照明，多层特效仍可能叠得很亮。部分无人机的炮管会跟开火闪光一起变淡。敌方预警和来源不明的效果沿用原绘制参数。
+
+**如果怪物预警或弹道变淡**，请关闭减光并点击「应用更改」，再[反馈地图、敌人、技能、两个档位和舒适预设状态](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new)。
 
 **舒适预设** 单独修改全局闪光、震屏、泛光和热浪设置，可能影响敌我双方的光晕。只需调节友方特效时请保持关闭。
 
 ## 高刷新率
 
+保留 1.2.2 RC1 的热浪地图修复。兽人荒原已实机复测，开启热浪跑图时角色移动重影已消失。
+
 在系统中选择 **120–240 Hz**，在游戏中开启 **垂直同步**，使用单人单视角。需要支持 Direct3D 11 功能级别 11.0 的显卡。只安装高刷时保留原版 UI，其他语言玩家也可以单独使用。
 
 游戏逻辑维持每秒 60 次更新。镜头、角色和可跟踪物件的位置会在两次更新之间插值。NPC 名牌、守卫喊话和季节活动入口文字随镜头移动。精灵动作保留原动画帧。失焦、分屏、关闭垂直同步或刷新率超出范围时，恢复原版输出。
 
-**240 Hz 为实验性支持。** 1.2.1 已在 4K 离屏场景检查 120、144、160、165 和 240 Hz 的角色与台词位置。其他显示配置和密集战斗表现仍需实机验证。[查看测试记录](TESTS.md)
+**240 Hz 为实验性支持。** 1.2.1 已在 4K 离屏场景检查 120、144、160、165 和 240 Hz 的角色与台词位置。其他显示配置和密集战斗表现仍需实机验证。
 
 ## 简体中文界面
 
@@ -105,4 +111,4 @@
 
 仓库包含安装器和渲染源码、验证工具、预制的 UI 与字形图集差分。游戏文件由安装器在玩家本机生成。UI 制作工具链未全部包含。字体声明与许可仅适用于相应字体。
 
-[构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)
+[下载 RC2 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-DevKit-1.2.3-rc2.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)

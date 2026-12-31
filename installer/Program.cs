@@ -5,8 +5,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Chronicon Community Mods")]
 [assembly: AssemblyDescription("Friendly combat effects, high refresh and Simplified Chinese UI for Steam build 27687625")]
 [assembly: AssemblyProduct("Chronicon Community Mods")]
-[assembly: AssemblyVersion("1.2.2.1")]
-[assembly: AssemblyInformationalVersion("1.2.2-rc1")]
+[assembly: AssemblyVersion("1.2.3.2")]
+[assembly: AssemblyInformationalVersion("1.2.3-rc2")]
 
 namespace ChroniconCommunity
 {
@@ -39,7 +39,7 @@ namespace ChroniconCommunity
                   (fx && args[0]!="original" && args[0]!="motion" && args[0]!="ui" && args[0]!="both") ||
                   (!fx &&
                   (args[0]!="--check" && Array.IndexOf(actions,args[0])<0)))
-                    throw new ArgumentException("ChroniconMods.exe --check|--restore|--motion|--ui|--both \"game directory\"\r\n--fx original|motion|ui|both PLAYER_PCT SUMMON_PCT \"game directory\"");
+                    throw new ArgumentException("ChroniconMods.exe --check|--restore|--motion|--ui|--both \"game directory\"\r\n--fx original|motion|ui|both PLAYER_PCT SUMMON_PCT \"game directory\"\r\nEach percentage must be 10, 25, 50, 75 or 100.");
                 int mode=Array.IndexOf(actions,args[0]);
                 if(fx)mode=Mode.Make(Array.IndexOf(new[]{"original","motion","ui","both"},args[0]),Int32.Parse(args[2]),Int32.Parse(args[3]));
                 if(mode>=0)Patch.Apply(args[1],mode);

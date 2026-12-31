@@ -16,3 +16,4 @@ extern UiValue *dispatch(void*,void*,UiValue*,int,unsigned,UiValue**);
 #endif
 #include "fx_owner.h"
 #include "friendly.h"
+#include "particles.h"

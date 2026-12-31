@@ -50,6 +50,9 @@ static object Get(string n){return typeof(ModWindow).GetField(n,BindingFlags.Ins
 static void Set(string n,object v){typeof(ModWindow).GetField(n,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(w,v);}
 static object Call(string n,params object[] args){return typeof(ModWindow).GetMethod(n,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(w,args);}
 static bool Enabled(string n){return ((Control)Get(n)).Enabled;}
+static void Click(Button level){
+ typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(level,new object[]{EventArgs.Empty});
+}
 static void Assert(bool ok, string reason){if(!ok)throw new Exception(reason);}
 static void Capture(string title){
  string dir=Path.GetDirectoryName(typeof(Check).Assembly.Location);
@@ -129,7 +132,7 @@ foreach(bool zh in new bool[]{true,false}){
    Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled&&Patch.reads==reads,"Unsafe path accepted");
   }
   path.Text=Patch.folder;
-  foreach(int m in new[]{-1,-2,4,8,11,72,256,260,264,267,328,156}){
+  foreach(int m in new[]{-1,-2,4,8,11,108,256,260,264,267,364,156}){
    Patch.state=m;Run(-1);
    Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Unsafe mode allowed");
   }
@@ -146,21 +149,28 @@ foreach(bool zh in new bool[]{true,false}){
   Patch.state=7;Run(-1);Assert(Enabled("apply")&&Enabled("restore")&&ui.Checked&&motion.Checked,"Upgrade");
   var effects=(CheckBox)Get("effects");var levels=(Button[])Get("levels");
   effects.Checked=true;Capture(tag+"-fx");
-  Assert(levels[1].Enabled&&(int)Call("get_Choice")==51,"50/50 default");
-  typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(levels[3],new object[]{EventArgs.Empty});
+  Assert(levels.Length==10&&levels[1].Enabled&&(int)Call("get_Choice")==51,"50/50 default");
+  for(int i=0;i<10;i++)Assert(levels[i].Text==new[]{"10%","25%","50%","75%","100%"}[i%5],"label "+i);
+  Click(levels[4]);
   Assert((int)Call("get_Choice")==43,"100/50");
-  typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(levels[7],new object[]{EventArgs.Empty});
+  Click(levels[9]);
   Assert((int)Call("get_Choice")==3&&!effects.Checked&&!levels[1].Enabled,"100/100 off");
   effects.Checked=true;
   Assert((int)Call("get_Choice")==51,"reactivate");
   Patch.state=3; Run(-1); effects.Checked=true;
-  typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(levels[4],new object[]{EventArgs.Empty});
+  Click(levels[6]);
   Assert((int)Call("get_Choice")==67 && Enabled("apply"),"mechanist 50/25");
   Capture(tag+"-mechanist");
-  for(int i=1;i<=71;i++)if(Mode.Valid(i)){
+  Click(levels[0]);Assert((int)Call("get_Choice")==87,"10/25");
+  Click(levels[5]);Assert((int)Call("get_Choice")==91,"10/10");
+  Click(levels[4]);Assert((int)Call("get_Choice")==95,"100/10");
+  Click(levels[0]);Click(levels[9]);Assert((int)Call("get_Choice")==75,"10/100");
+  Run(75);Assert(Patch.state==75&&!Enabled("apply")&&Enabled("restore"),"10/100 install");
+  Capture(tag+"-templar");
+  for(int i=1;i<=107;i++)if(Mode.Valid(i)){
      Patch.state=Mode.Legacy+i;Run(-1);
      Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==(i>=12),"previous selections "+i);
-     Assert(((string)Call("StateText")).Contains(zh?"热浪地图修复":"heat distortion fix"),"upgrade hint "+i);
+     Assert(((string)Call("StateText")).Contains("1.2.3 RC2"),"upgrade hint "+i);
      if(i==3||i==67){
         Capture(tag+"-upgrade-"+i);
         int writes=Patch.writes;Run(i);
@@ -171,7 +181,7 @@ foreach(bool zh in new bool[]{true,false}){
   Patch.state=Mode.Legacy+3;Run(-1);Patch.state=3;int beforeUpgrade=Patch.writes;Run(3);
   Assert(Patch.writes==beforeUpgrade&&!Enabled("apply")&&!Enabled("restore"),"stale upgrade");
 #endif
-  for(int i=0;i<=71;i++)if(Mode.Valid(i)){
+  for(int i=0;i<=107;i++)if(Mode.Valid(i)){
      Patch.state=i;Run(-1);
      Assert((int)Call("get_Choice")==i&&!Enabled("apply")&&effects.Checked==(i>=12),"roundtrip "+i);
   }

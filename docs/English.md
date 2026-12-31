@@ -1,36 +1,42 @@
 # Chronicon Community Mods
 
-[**Download v1.2.2 RC1**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.2-rc1) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.2.3 RC2**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc2) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial release candidate requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
 
-## What's new in v1.2.2 RC1
+## Testing v1.2.3 RC2
 
-High refresh rate now keeps the character in sync with camera movement in areas with heat distortion. The fix resolved movement blur in an in-game retest with the heat effect enabled. Game logic still runs at 60 Hz.
+**Playing a Templar? Try Player 10%, then 25% on the same map.** Keep Summons at your usual level and leave the Comfort preset off for both runs. In a pack of enemies, can you see ground warnings through repeated novas? Can you still follow the hammers?
 
-Upgrading from 1.2.1? Keep the original backups, leave the detected components and dimming levels selected, and click **Apply changes**. You can skip this release if you do not use high refresh rate.
+- The new 10% setting is available for both Player and Summons. Dimming now covers more holy bolts, hammer trails, holy novas, Expulsion and Judgment bursts. RC2 fixes intermittent flashes at full brightness in both Expulsion rings.
+- Other classes gain coverage for selected effects, including firestorms, axe novas and laser drone shots. [Effect coverage](../FX-COVERAGE.md)
+- All 64 Expulsion cases passed [offline testing](../TESTS.md). The 18 enemy, warning and shared functions checked matched the original byte for byte. We still need in-game feedback on how overlapping effects and bloom affect visibility.
 
-![Installer showing Player 50% and Summons 25%](installer-en.png)
+![Installer showing Player 10% and Summons 100%](installer-en.png)
 
 ## Install
 
-1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.2-rc1/Chronicon-Community-Mods-1.2.2-rc1.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
+1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-Mods-1.2.3-rc2.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
 2. Extract the archive and run `ChroniconMods.exe`. Check the detected game folder. If necessary, select the folder containing `Chronicon.exe` and `data.win`.
-3. Choose your components and select **Apply changes**. Users of community versions 1.0, 1.1, 1.2 and 1.2.1 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
+3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC1 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
 
 ## Combat effects
 
-Try **Player 100% / Summons 25%** to keep your shots while reducing drone flashes. Try **50% / 25%** to dim both. The percentages scale opacity on supported layers. Set both to 100% to disable dimming.
+Player and Summons each offer **10%, 25%, 50%, 75% and 100%**. Lower values dim more. Try **Player 100% / Summons 25%** to keep your shots visible while reducing drone flashes. Set both to 100% to disable dimming.
 
-This experimental feature targets identifiable friendly projectiles, firing effects, explosions and lights. It leaves enemy warnings and unknown sources alone. Some drone barrels share a layer with muzzle flashes. In-game coverage is still under test. Disable dimming and report any changes to enemy warnings.
+The selected level scales sprite opacity or additive particle color on supported friendly effects. Spell lights retain some ground illumination. Multiple effects can still add up in a crowd. Some drone barrels share a layer with muzzle flashes and will dim together.
+
+Enemy warnings and unknown sources retain their original settings. **If enemy warnings or projectiles look dimmer**, disable combat effects dimming, click **Apply changes**, then [report the map, enemy, skills, both levels and Comfort preset status](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new).
 
 The optional **Comfort preset** changes global flash, shake, bloom and heat effects. Leave it off for selective dimming alone.
 
 ## High refresh rate
 
+RC2 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
+
 Use a **120–240 Hz** display mode with **VSync enabled** and a single viewport. This requires Direct3D 11 feature level 11.0. The renderer interpolates camera movement, supported characters and world labels between 60 game updates per second. Sprite animations retain their original poses. Loss of focus, split screen, disabled VSync and unsupported refresh rates return to native presentation.
 
-**240 Hz is experimental.** Offscreen 4K tests in v1.2.1 checked actor and speech alignment at 120, 144, 160, 165 and 240 Hz. Other display configurations and busy combat still need in-game verification. [Test details](../TESTS.md)
+**240 Hz is experimental.** Offscreen 4K tests in v1.2.1 checked actor and speech alignment at 120, 144, 160, 165 and 240 Hz. Other display configurations and busy combat still need in-game verification.
 
 ## Simplified Chinese UI
 
@@ -96,4 +102,4 @@ Exit the game and click **Restore original** before uninstalling or updating the
 
 The repository contains installer and renderer sources, tests and prebuilt deltas. The complete UI and font authoring pipeline is not included.
 
-[Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)
+[RC2 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc2/Chronicon-Community-DevKit-1.2.3-rc2.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)

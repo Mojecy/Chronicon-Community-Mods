@@ -32,11 +32,11 @@ static unsigned fxChannel(const void *p, int sprite) {
 static unsigned fxPct(unsigned channel) {
     if(channel!=1 && channel!=2)return 100;
     unsigned v=fxLevels[7+channel];
-    return v==25 || v==50 || v==75 ? v : 100;
+    return v==10 || v==25 || v==50 || v==75 ? v : 100;
 }
 static float fxFade(const void *p,int sprite,float alpha) {
     unsigned pct=fxPct(fxChannel(p,sprite));
-    return pct==100 || !(alpha>0.f && alpha<=1.f) ? alpha : alpha*((float)pct*.01f);
+    return pct==100 || !(alpha>0.f && alpha<=1.f) ? alpha : alpha*((float)pct/100.f);
 }
 BYTE fxSprite(void *p,int sprite,float frame,float x,float y,float sx,float sy,float angle,UINT colour,float alpha){
     return drawShadow(p,sprite,frame,x,y,sx,sy,angle,colour,fxFade(p,sprite,alpha));
@@ -68,7 +68,10 @@ int fxExplosion(void *state,void **current,void **other,void *result){
     return count;
 }
 static int fxColour(const UiValue *src,UiValue *dst,unsigned pct){
-    if(!src || src->flags)return 0;
+    /* Some YYC numeric temporaries (notably both Expulsion branches)
+       initialize only the value and type. Never inspect or copy their
+       unused flags. Construct a fresh, canonical numeric colour instead. */
+    if(!src)return 0;
     unsigned kind=src->kind&0xffffffu;
     UINT c;
     if(!kind){
@@ -80,13 +83,12 @@ static int fxColour(const UiValue *src,UiValue *dst,unsigned pct){
         if(c>0xffffffu)return 0;
     }else return 0;
     if(!c)return 0;
-    /* Keep at least 62.5% of a spell lamp so the terrain stays legible.
-       Preserve hue, gradient edge, radius and duration. */
-    unsigned scale=100+pct;
-    UINT rgb=(((c&255)*scale+100)/200)
-            |(((((c>>8)&255)*scale+100)/200)<<8)
-            |(((((c>>16)&255)*scale+100)/200)<<16);
-    *dst=*src;
+    UINT rgb=(((c&255)*pct+50)/100)
+            |(((((c>>8)&255)*pct+50)/100)<<8)
+            |(((((c>>16)&255)*pct+50)/100)<<16);
+    dst->flags=0;
+    dst->kind=kind;
+    dst->real=0.;
     if(!kind)dst->real=(double)rgb;
     else dst->number=(int)rgb;
     return 1;
@@ -95,7 +97,9 @@ UiValue *fxLamp(void *p,void *other,UiValue *out,int count,unsigned fn,UiValue *
     UiValue *local[6], colour;
     if(count==6 && argv){
         unsigned pct=fxPct(fxChannel(p,-1));
-        if(pct<100 && fxColour(argv[3],&colour,pct)){
+        /* Leave a small pool of terrain light. Only the two spell loops
+           call this adapter. Neither the player nor ambient lamp does. */
+        if(pct<100 && fxColour(argv[3],&colour,20+4*pct/5)){
             for(int i=0;i<6;i++)local[i]=argv[i];
             local[3]=&colour;
             argv=local;

@@ -1,4 +1,4 @@
-// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog}.cs.
+// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog,Rc122FxCatalog,Rc123FxCatalog}.cs.
 // Runs against the generated manifests only. Never launches or patches a game.
 using System;
 using System.Text;
@@ -11,7 +11,7 @@ namespace ChroniconCommunity {
         }
         public static int Main() {
             try {
-                Require(Catalog.Exe.Length==4 && FxCatalog.Exe.Length==60,"Current catalog sizes");
+                Require(Catalog.Exe.Length==4 && FxCatalog.Exe.Length==96,"Current catalog sizes");
                 Require(LegacyCatalog.Basic.Length==3 && LegacyCatalog.Fx.Length==60,"Legacy catalog sizes");
                 string old=String.Concat(LegacyCatalog.Basic)+String.Concat(LegacyCatalog.Fx);
                 using(var sha=SHA256.Create()){
@@ -24,7 +24,7 @@ namespace ChroniconCommunity {
                 Require(Patch.ExecutableMode("ea6fb2ac7e4a4c89578ce6d960ee2785565e87ace2d8d84d146734e8d8ee55e6")==5,"1.0 recognition");
                 Require(Patch.ExecutableMode(new string('0',64))==-1,"Unknown hash");
                 for(int i=-1;i<=400;i++){
-                    bool previous=(5<=i&&i<=7)||(257<=i&&i<=259)||(268<=i&&i<=327);
+                    bool previous=(5<=i&&i<=7)||(257<=i&&i<=259)||(268<=i&&i<=363);
                     Require(Mode.Earlier(i)==previous && !(previous && Mode.Valid(i)),"Invalid recognition state "+i);
                 }
                 for(int i=5;i<=7;i++)Require(Mode.Selected(i)==i-4,"1.0 selection "+i);
@@ -35,16 +35,42 @@ namespace ChroniconCommunity {
                     Require(BitConverter.ToString(hash).Replace("-","").ToLowerInvariant()==
                         "4bce0fe94f5481bf4be8ecfd0aad55b0e7e3dfdba151ab1cb8b6e6b6bfcf945d","1.2.1 catalog changed");
                 }
-                int upgrades=0,same=0,from121=0;
-                for(int i=0;i<=71;i++)if(Mode.Valid(i)){
+                Require(Rc122FxCatalog.Exe.Length==60,"1.2.2 RC1 catalog size");
+                using(var sha=SHA256.Create()){
+                    byte[] hash=sha.ComputeHash(Encoding.ASCII.GetBytes(String.Concat(Rc122FxCatalog.Exe)));
+                    Require(BitConverter.ToString(hash).Replace("-","").ToLowerInvariant()==
+                        "c52ee716806b6831380b965aca7d39cd5530d18ac2924c948547c8f4a95f68c2","1.2.2 RC1 catalog changed");
+                }
+                int[] levels={100,75,50,25};
+                for(int b=0;b<4;b++){
+                    Require(Mode.Make(b,10,10)==88+b,"10/10");
+                    for(int s=0;s<4;s++){
+                        Require(Mode.Make(b,10,levels[s])==72+4*s+b,"10/player");
+                        Require(Mode.Make(b,levels[s],10)==92+4*s+b,"10/summons");
+                        for(int p=0;p<4;p++)
+                            Require(Mode.Make(b,levels[p],levels[s])==(p+s==0?b:8+16*s+4*p+b),"Old pair index");
+                    }
+                }
+                int upgrades=0,same=0,from121=0,from122=0;
+                for(int i=0;i<=107;i++)if(Mode.Valid(i)){
                     string current=i<4?Catalog.Exe[i]:FxCatalog.Exe[i-12];
                     Require(Patch.ExecutableMode(current)==i && Mode.Selected(i)==i,"Current mode "+i);
+                    Require(Mode.Make(i&3,Mode.Player(i),Mode.Summon(i))==i,"FX levels "+i);
+                    if(i>=12){
+                        int previousRc=Patch.ExecutableMode(Rc123FxCatalog.Exe[i-12]);
+                        Require(previousRc==Mode.Legacy+i && Mode.Selected(previousRc)==i,"RC1 upgrade "+i);
+                    }
+                    if(i>71)continue;
+                    if(i>=12){
+                        int rc122=Patch.ExecutableMode(Rc122FxCatalog.Exe[i-12]);
+                        Require(rc122==Mode.Legacy+i && Mode.Selected(rc122)==i,"1.2.2 RC1 upgrade "+i);
+                        from122++;
+                    }
                     string prior=i<4?PrevCatalog.Exe[i]:PrevFxCatalog.Exe[i-12];
                     int before=Patch.ExecutableMode(prior);
                     Require(Mode.Selected(before)==i,"1.2.1 selection "+i);
-                    Require(Mode.Earlier(before)==((i&1)!=0),"Only high refresh should upgrade "+i);
+                    Require(Mode.Earlier(before)==(i>=12||(i&1)!=0),"1.2.1 upgrade "+i);
                     if(Mode.Earlier(before))from121++;
-                    if(i>=12)Require(Mode.Make(i&3,Mode.Player(i),Mode.Summon(i))==i,"FX levels "+i);
                     if(i==0)continue;
                     string previous=i<4?LegacyCatalog.Basic[i-1]:LegacyCatalog.Fx[i-12];
                     int detected=Patch.ExecutableMode(previous);
@@ -54,8 +80,8 @@ namespace ChroniconCommunity {
                     if(Mode.Earlier(detected))upgrades++;else same++;
                 }
                 Require(upgrades+same==63,"Legacy coverage");
-                Require(from121==32,"1.2.1 high refresh variants");
-                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=32 unchanged=32, current=64",upgrades,same);
+                Require(from121==62 && from122==60,"1.2.1 / 1.2.2 RC1 upgrade coverage");
+                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=62 unchanged=2, 1.2.2 RC1 upgrades=60 unchanged=4, 1.2.3 RC1 upgrades=96 unchanged=4, current=100",upgrades,same);
                 return 0;
             }catch(Exception ex){
                 Console.Error.WriteLine(ex.Message);

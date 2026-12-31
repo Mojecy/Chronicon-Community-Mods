@@ -26,6 +26,8 @@ def shader(entry,profile):
     print(entry,len(d))
     return 'static const unsigned char '+entry+'Code[] = {'+','.join(str(i) for i in d)+'};\n'
 if __name__=='__main__':
+    from particle_sites import table
+    Path('particle_table.inc').write_text(table(),encoding='ascii')
     Path('shaders.h').write_text(shader('fullscreen','vs_4_0')+shader('compose','ps_4_0')+shader('composeTags','ps_4_0')+shader('validate','cs_5_0'),encoding='ascii')
     flags=[zig,'cc','-target','x86_64-windows-gnu','-march=x86_64','-O2','-g0','-fno-stack-protector','-fno-ident','-funwind-tables','-ffreestanding','-fno-builtin','-fasynchronous-unwind-tables','-fno-function-sections','-fno-data-sections','-Werror']
     sp.run(flags+['-c','camera.c','-o','camera.obj'],check=True,env=env)

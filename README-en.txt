@@ -1,11 +1,19 @@
-﻿Chronicon Community Mods  /  1.2.2 RC1
+﻿Chronicon Community Mods  /  1.2.3 RC2
 Combat effects  +  High refresh rate  +  Simplified Chinese UI
 
-Fixes
-  Fixes motion blur and ghosting in areas with heat distortion at high refresh
-  rates. The heat effect stays on. You can skip this update if you are running
-  1.2.1 without high refresh rate. To roll back, restore the original game with
-  this installer before applying an older release.
+Changes
+  RC2 fixes intermittent full-brightness Expulsion effects in both rings.
+  Keep the original backup when upgrading from RC1.
+
+  Try Player 10% for a Templar using holy bolts and spinning hammers.
+  Use 25% if you prefer a more visible trail. Keep Summons at your usual
+  setting and leave the separate comfort preset off when comparing.
+
+  The new controls cover selected holy bolts, hammer trails, holy novas,
+  Expulsion and Judgment bursts, including repeated hits in crowds.
+  Other classes gain coverage for selected rings, trails, storms and drone
+  shots. The 1.2.2 RC1 heat distortion fix stays in place. Use Restore
+  original in this installer before switching to an earlier release.
 
 Requirements
   Steam for Windows x64, game version 1.63.2, build 27687625.
@@ -15,7 +23,7 @@ Requirements
 
 Installation
   1. Close the game and wait for Steam downloads to finish. If upgrading from
-     community 1.0, 1.1, 1.2 or 1.2.1, keep the backups. For any other patch, restore the
+     community 1.0 through 1.2.3 RC1, keep the backups. For other mods, restore the
      original files using the tool that installed it.
   2. Extract the ZIP and open ChroniconMods.exe. Check the detected location.
      If necessary, browse to the folder containing Chronicon.exe and data.win.
@@ -29,20 +37,20 @@ Installation
 Combat effects (experimental, designed for solo play)
   Keep any existing mods selected. Enable Combat effects, set Player and
   Summons separately, then click Apply changes. Restart through Steam.
-  Both default to 50% when first enabled. Try Player 50% and Summons 25%
-  for a Mechanist, or 100% and 25% to keep your own shots unchanged.
-  Each percentage multiplies the original opacity of eligible sprites.
-  Use 100% on both rows to remove dimming while keeping other selections.
+  Each row offers 10%, 25%, 50%, 75% and 100%. Both default to 50% when
+  first enabled. To dim only summons try Player 100% and Summons 10% or 25%.
+  Use 100% for both to disable dimming while keeping other components.
+  These levels scale sprite opacity or additive particle RGB. Spell lamps
+  keep 28%, 40%, 60%, 80% and 100% of their central RGB, respectively.
+  Layers can still overlap. Overall scene brightness will vary.
 
-  Selected projectiles, firing layers, explosions and local spell lights
-  require a known friendly caster. All local players share the Player level.
-  Some muzzle flashes share their sprite with the firing barrel. The body
-  and idle barrel stay visible. Spell lamps retain at least 62.5% of their
-  central RGB intensity. Ambient light, target circles, actor lamps, shared
-  particles, hostile attacks and unclear sources retain stock parameters.
-  Some effects can still look bright. Offline testing only. If you see any
-  warning change, disable this component and apply. Report the map, enemy,
-  skill, percentages and preset state.
+  All local players share the Player level. Some firing barrels share a
+  sprite with their muzzle flash. Bodies and idle barrels stay visible.
+  Ambient lights, actor lamps, enemy telegraphs and unknown sources retain
+  stock parameters. Some gradients and shared particles may remain bright.
+  Coverage has been tested offline. If hostile attacks or warnings change,
+  disable dimming, click Apply changes, then report the map, enemy, skills,
+  both levels and whether the comfort preset was active.
 
 Optional comfort preset
   Leave this off for selective dimming only. The preset limits flashes
@@ -92,8 +100,8 @@ Backups and recovery
   under the game folder. Preserve the two .original files while mods are active.
   Backups remain after removal. Once you confirm restoration, you can archive
   them. The installer does not launch the game, read saves or upload data.
-  The installer is unsigned. Compare the archive SHA-256 against the release
-  post before running it. If in doubt, stop and keep security software enabled.
+  The installer is unsigned. Compare the hashes with SHA256SUMS.txt
+  before running it. If in doubt, stop and keep security software enabled.
 
   • If an installation was interrupted, click Recheck, then Restore original if available.
     Close any processes holding the game files before trying again.
