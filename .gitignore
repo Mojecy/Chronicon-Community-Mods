@@ -4,6 +4,7 @@
 /analysis/
 /render/cache/
 /render/shaders.h
+/render/particle_table.inc
 /render/fixture.h
 /render/map*.json
 /tests/mod-test-*/

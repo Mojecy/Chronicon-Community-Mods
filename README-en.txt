@@ -1,10 +1,17 @@
-﻿Chronicon Community Mods  /  1.2.3 RC3
+﻿Chronicon Community Mods  /  1.2.3 RC4
 Combat effects  +  High refresh rate  +  Simplified Chinese UI
 
 Changes
+  RC4 dims Hellfire from equipment using the Player setting. This covers
+  falling fireballs, trails, spell lighting and impact flashes. Verified
+  summon casts follow Summons. Enemy casts and warnings stay visible.
+  At 10% and 25%, overlapping fireballs and flashes in a small area
+  share a drawing limit. Select 50% or higher to see every fireball.
+  Hits and particle counts stay the same. FPS still needs in-game testing.
+
   RC3 fixes clipped quests in the Simplified Chinese quest tracker.
   RC2 fixes intermittent full-brightness Expulsion effects in both rings.
-  Keep the original backup when upgrading from RC1 or RC2.
+  Keep the original backup when upgrading from RC1 through RC3.
 
   Try Player 10% for a Templar using holy bolts and spinning hammers.
   Use 25% if you prefer a more visible trail. Keep Summons at your usual
@@ -24,7 +31,7 @@ Requirements
 
 Installation
   1. Close the game and wait for Steam downloads to finish. If upgrading from
-     community 1.0 through 1.2.3 RC2, keep the backups. For other mods, restore the
+     community 1.0 through 1.2.3 RC3, keep the backups. For other mods, restore the
      original files using the tool that installed it.
   2. Extract the ZIP and open ChroniconMods.exe. Check the detected location.
      If necessary, browse to the folder containing Chronicon.exe and data.win.

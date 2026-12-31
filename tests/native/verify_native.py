@@ -209,7 +209,7 @@ def run(basic,ref=None):
         snapshots=[bytes(m.mem_read(a.pool+j*0x80,100)) for j in range(a.count())]
         unchanged=[s[:0x30]+s[0x34:0x48]+s[0x4c:] for s in snapshots]
 
-        assert a.count()==914 and len(TRAILS)==83
+        assert a.count()==918 and len(TRAILS)==84
         sig=(bytes(m.mem_read(a.rng,72)),ringtype,unchanged)
         if ref is None:ref=sig
         else:assert sig==ref,'Expected unchanged RNG, type and non-colour fields'
@@ -219,4 +219,4 @@ def run(basic,ref=None):
 if __name__=='__main__':
     baseline=run(None)
     for i in range(4):run(i,baseline)
-    print('PASS stock=914, patched=87744, 4 rings, 83 direct calls, 16 repeated bursts, RNG and 92 non-colour bytes per particle')
+    print('PASS stock=918, patched=88128, 4 rings, 84 direct calls, 16 repeated bursts, RNG and 92 non-colour bytes per particle')

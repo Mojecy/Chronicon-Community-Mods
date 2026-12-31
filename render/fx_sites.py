@@ -18,6 +18,7 @@ EXTENDED=(
     0x1ee7ff1,
     0x1f00e7b,
     0x1f0544c,
+    0x1f0ae10,
     0x1f0d134,
     0x1f0e97c,
     0x1f13360,

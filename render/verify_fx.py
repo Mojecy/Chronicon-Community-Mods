@@ -33,7 +33,7 @@ def test(basic):
     # For the FX-only build prove that every difference in original code
     # lies at one of the named rendering or particle calls.
     if not basic:
-        allowed=set(EXTENDED)|{r for r,*_ in sites()}|{0x28fd565,0x8df4e9,0x10149ee,0x1013ffb}
+        allowed=set(EXTENDED)|{r for r,*_ in sites()}|{0x28fd565,0x8df4e9,0x10149ee,0x1013ffb,0x2a8530d}
         text=next(s for s in pe.sections if s.Name.rstrip(b'\x00')==b'.text')
         changes=[(off,size) for off,size in meta['edits'] if text.PointerToRawData<=off<text.PointerToRawData+text.SizeOfRawData]
         assert all(size==5 for off,size in changes)
@@ -52,6 +52,8 @@ def test(basic):
         assert read(B+r,'B')==232
         return B+r+5+read(B+r+1,'i')
     assert all(dest(r)==va('fxSprite') for r in EXTENDED)
+    assert dest(0x2a8530d)==va('fxRainScene')
+    assert read(B+0x3a64408,'Q')==pe.OPTIONAL_HEADER.ImageBase+meta['symbols']['fxRainDraw']
     assert dest(0x28fd565)==va('fxSelf') and dest(0x8df4e9)==va('fxExplosion')
     for r in (0x10149ee,0x1013ffb):assert dest(r)==va('fxLamp')
     for r in (0x101362b,0x1012c5a):
@@ -181,7 +183,7 @@ def test(basic):
         emit(group[0x1f113ed],221,17,100000,10)
         emit(group[0x24fd201],1134,21,100002,100)
         emit(group[0x2585c33],1182,17,100000,100)
-    for k in (221,1134,1138):
+    for k in (218,221,1126,1134,1138):
         shot(k,17,100000,12,struct.unpack('f',struct.pack('f',.05))[0]);light(0x474747)
         shot(k,21,100000,12,.5);light(0xffffff)
         shot(k,17,123456,12,.5);light(0xffffff)

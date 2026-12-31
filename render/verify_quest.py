@@ -13,11 +13,13 @@ from unicorn.x86_const import *
 if not __debug__: raise RuntimeError('Assertions required')
 here=Path(__file__).resolve().parent
 Q=0x19f7300
+# Expected files with just the quest fix reverted. RC4 changes the FX
+# templates independently, so also compare the restored script with RC2.
 oldhash={
  'UI':'efbfe0903a4ad0904df0fadff02d9f72cb4c1da5acfd77c8dbc63772e79703fa',
  '':'d9a4829f6cbf408f4f076792ce57fa14656c8199747854dda0777dc23d081259',
- 'Fx2':'161bf4ef40baa22a4b309dcdced9cc9d29c59c119010b87020b5e46f507263f9',
- 'Fx3':'ca298396f9cbf0756c63603401a2a0ad61449674537440140fad40900ed03249'}
+ 'Fx2':'a6c2d54f11b3eb1222274abc1a1a247a37f19412dcf9961cd2d25b44302fbad9',
+ 'Fx3':'233bb6fc03edaa2a3e0b3ba0c51d68b77586918c4716630ba99b4086f827a559'}
 def exercise(raw,old):
     pe=pefile.PE(data=raw,fast_load=True)
     base=pe.OPTIONAL_HEADER.ImageBase
@@ -128,6 +130,7 @@ for suffix,original in oldhash.items():
     old[off+0x13f3:off+0x13fb]=bytes.fromhex('84db0f8499020000')
     old[off+0x1531:off+0x1539]=bytes.fromhex('c74424604a000000')
     assert sha256(old).hexdigest()==original
+    assert sha256(old[off:off+0x2c6f]).hexdigest()=='c371d4383ed08164c618f45769618f27fabdd0b5986f49995b65fe03423a575c'
     before,_=exercise(bytes(old),True)
     after,n=exercise(raw,False)
-    print('PASS',suffix or 'Both','RC2',before,'RC3',after,'additional layouts',n)
+    print('PASS',suffix or 'Both','RC2 script',before,'current',after,'additional layouts',n)

@@ -94,7 +94,7 @@ target.update(imports)
 if usefx:
  from particle_sites import TARGETS,sites,table
  assert (here/'particle_table.inc').read_text('ascii')==table()
- target.update(TARGETS,fxNativeSprite=0x29870b0,fxBeginWith=0x28c0dd0)
+ target.update(TARGETS,fxNativeSprite=0x29870b0,fxBeginWith=0x28c0dd0,fxGameRainDraw=0x1f0aa20)
 symbols={}
 named={}
 i=0
@@ -139,7 +139,8 @@ for at,old,new in [(0x2a82e6b,'layerEvent','sampleLayer'),(0x2a82eaa,'plainSprit
  off=pe.get_offset_from_rva(at)
  call=lambda to:b'\xe8'+struct.pack('<i',to-at-5)
  assert src[off:off+5]==call(target[old])
- if not uiOnly:put(off,call(named[new]))
+ if usefx and old=='drawScene':put(off,call(named['fxRainScene']))
+ elif not uiOnly:put(off,call(named[new]))
 # Verify original destination and calling convention at every site.
 # Do not intercept shared font functions, the menu, or the player's bars.
 for at,dest,old,new,argc,prefix in SITES:
@@ -159,6 +160,15 @@ for at in (0x1012c5a,0x101362b,0x1013ffb,0x10149ee):
  elif not uiOnly:put(off,call(named['sampleLamp']))
 if usefx:
  from fx_sites import EXTENDED
+ # Redirect just the registered Hellfire Draw_0. Keep the original DIR64
+ # relocation on this slot, so ASLR also relocates its replacement.
+ slot=0x3a64408
+ label,draw=struct.unpack('<QQ',pe.get_data(slot-8,16))
+ assert pe.get_string_at_rva(label-B)==b'gml_Object_o_hellfire_Draw_0'
+ assert draw==B+target['fxGameRainDraw']
+ pe.parse_data_directories(directories=[5])
+ assert any(e.type==10 and e.rva==slot for b in pe.DIRECTORY_ENTRY_BASERELOC for e in b.entries)
+ put(pe.get_offset_from_rva(slot),struct.pack('<Q',B+named['fxRainDraw']))
  for at,kind,wrapper,old,argc,tint,api in sites():
   off=pe.get_offset_from_rva(at)
   assert src[off:off+5]==call(target[old]),hex(at)

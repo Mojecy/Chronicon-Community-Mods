@@ -79,6 +79,7 @@ TRAILS = (
     (0x1ee7a24,  205, 0xffffff, 0x3a1d5b8), # o_dragmageddon_Step_0 p_dragonbomb
     (0x1ef877e,  210, 0xffffff, 0x3a1d5b8), # o_empowered_arrow_Step_0 p_piercing
     (0x1ef93f7,  210, 0xffffff, 0x3a1d5b8), # o_empowered_arrow_Step_0 p_razorwind
+    (0x1f09e19,  218, 0xffffff, 0x3a1d5b8), # o_hellfire_Step_0 p_burn
     (0x1f113ed,  221, 0x000000, 0x3a12ec8), # o_holy_hammer_Step_0
     (0x1f19680,  226, 0xffffff, 0x3a1d5b8), # o_lightning_arrow_Alarm_1 p_thunder
     (0x1f27299,  229, 0xffffff, 0x3a1d5b8), # o_loose_blade_Alarm_1 p_sword1

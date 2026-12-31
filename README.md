@@ -1,6 +1,6 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.2.3 RC3**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-Mods-1.2.3-rc3.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc3) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.3 RC4**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-Mods-1.2.3-rc4.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc4) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。
 
@@ -8,9 +8,17 @@
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
+## v1.2.3 RC4 测试版 · 地狱火雨减光
+
+装备词条「地狱火」触发的火雨现在会跟随「自身」档位变淡。确认由召唤物施放的火雨跟随「召唤物」档位。
+
+劝化骑建议先用 **自身 10%**，召唤物保持原档。火球、拖尾、照明和落地爆闪都会减光。10% 和 25% 还会减少同一区域内重复绘制的火球和爆闪。选 50% 或更高可以保留全部轨迹。敌方和无法确认来源的火雨保持原样。
+
+RC3 用户使用 RC4 测试包时，退出游戏并保留原版备份，解压后打开安装器，确认原档位并点击「应用更改」。[离线验证](TESTS.md)覆盖了密集叠加和敌我混合场景，实战帧率仍待确认。
+
 ## v1.2.3 RC3 修复右上角任务标题截断
 
-**已安装 RC2 且未启用简中界面的玩家可以跳过本次更新。** 使用简中界面的玩家升级时可保留原版备份、已选组件和减光档位。
+RC2 升级至 RC3 时，仅启用简中界面的组合需要更新游戏文件。
 
 完成航海任务后，「又回来了」第一阶段没有目标文字，右上角的追踪栏可能只显示半个标题。RC3 会为单独出现的任务标题留足高度，任务目标和进度保持原样。
 
@@ -20,9 +28,9 @@
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc3.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-Mods-1.2.3-rc3.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc4.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-Mods-1.2.3-rc4.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC2 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC3 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
 
 ## 战斗特效减光
 
@@ -117,4 +125,4 @@
 
 仓库包含安装器和渲染源码、验证工具、预制的 UI 与字形图集差分。游戏文件由安装器在玩家本机生成。UI 制作工具链未全部包含。字体声明与许可仅适用于相应字体。
 
-[下载 RC3 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc3/Chronicon-Community-DevKit-1.2.3-rc3.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)
+[下载 RC4 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-DevKit-1.2.3-rc4.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)
