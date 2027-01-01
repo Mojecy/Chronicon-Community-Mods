@@ -13,13 +13,13 @@ from unicorn.x86_const import *
 if not __debug__: raise RuntimeError('Assertions required')
 here=Path(__file__).resolve().parent
 Q=0x19f7300
-# Expected files with just the quest fix reverted. RC5 changes the FX
+# Expected files with just the quest fix reverted. RC6 changes the UI
 # templates independently, so also compare the restored script with RC2.
 oldhash={
- 'UI':'efbfe0903a4ad0904df0fadff02d9f72cb4c1da5acfd77c8dbc63772e79703fa',
- '':'d9a4829f6cbf408f4f076792ce57fa14656c8199747854dda0777dc23d081259',
- 'Fx2':'53e224c649c8bb845eb73b8355eabcdf2da5279e90f80304cc2bf392712d5b3d',
- 'Fx3':'d248c614bf53061e8413990982dbf7e5c3a1602efcf028d11c75d31180b05f95'}
+ 'UI':'4f27f9f0b1d6e61f3ffe282cfefcda7c3540c3d937e6cdc8c8980fd8f3083d9c',
+ '':'ee84091613b1ba1188cbc7bdb038f1414a77e6f67daf08601687f443e01415ff',
+ 'Fx2':'0b036545da5ee9f5e25b982b029ba99badd545d08afe7fbc8f7a470df3f7eff6',
+ 'Fx3':'de30567512789d7a233b46bb4d2ed530665f8f7c62e19702b6b0c159be65dffe'}
 def exercise(raw,old):
     pe=pefile.PE(data=raw,fast_load=True)
     base=pe.OPTIONAL_HEADER.ImageBase

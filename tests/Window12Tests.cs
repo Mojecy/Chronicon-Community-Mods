@@ -34,8 +34,8 @@ public static void Guard(){
 }
 public static int Check(string root){
  Guard();reads++;if(root!=folder)throw new Exception("Invalid path: "+root);
- if(state==455)throw new IncompleteInstallException();
- if(state==456)throw new IOException("原始备份缺失或校验失败，请用 Steam 验证游戏文件并保留旧备份。\r\nOriginal backup missing or damaged. Verify files in Steam and keep the old backup.");
+ if(state==555)throw new IncompleteInstallException();
+ if(state==556)throw new IOException("原始备份缺失或校验失败，请用 Steam 验证游戏文件并保留旧备份。\r\nOriginal backup missing or damaged. Verify files in Steam and keep the old backup.");
  return state;
 }
 public static void Apply(string root,int mode){
@@ -136,21 +136,24 @@ foreach(bool zh in new bool[]{true,false}){
    Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled&&Patch.reads==reads,"Unsafe path accepted");
   }
   path.Text=Patch.folder;
-  foreach(int m in new[]{-1,-2,4,8,11,208,256,260,264,267,364,456}){
+  foreach(int m in new[]{-1,-2,4,8,11,208,256,260,264,267,464,556}){
    Patch.state=m;Run(-1);
    Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Unsafe mode allowed");
   }
-  Capture(tag+"-error");Patch.state=455; Run(-1);
+  Capture(tag+"-error");Patch.state=555; Run(-1);
   Assert(Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Recovery not armed");
-  Run(3);Assert(Patch.writes==3&&Patch.state==455,"Recovery must be restore-only");
+  Run(3);Assert(Patch.writes==3&&Patch.state==555,"Recovery must be restore-only");
   Capture(tag+"-restore");
 #if TEST
-  permit=false;Run(0);Assert(Patch.writes==3&&Patch.state==455,"Clicked no, game modified");
+  permit=false;Run(0);Assert(Patch.writes==3&&Patch.state==555,"Clicked no, game modified");
   permit=true;Run(0);Assert(Patch.writes==4&&Patch.state==0,"Recovery failed");
   Patch.state=3; Run(-1); Run(0);Assert(Patch.writes==5&&Patch.state==0,"Ordinary restore failed");
   Patch.state=2;Run(-1);Patch.state=1;Run(0);Assert(Patch.writes==5&&Patch.state==1,"Stale verification");
 #endif
-  Patch.state=7;Run(-1);Assert(Enabled("apply")&&Enabled("restore")&&ui.Checked&&motion.Checked,"Upgrade");
+  for(int i=5;i<=7;i++){
+     Patch.state=i;Run(-1);
+     Assert(Enabled("apply")&&Enabled("restore")&&(int)Call("get_Choice")==i-4&&!ground.Checked,"1.0 upgrade "+i);
+  }
   var effects=(CheckBox)Get("effects");var levels=(Button[])Get("levels");
   effects.Checked=true;Capture(tag+"-fx");
   Assert(levels.Length==10&&levels[1].Enabled&&(int)Call("get_Choice")==51,"50/50 default");
@@ -171,11 +174,11 @@ foreach(bool zh in new bool[]{true,false}){
   Click(levels[0]);Click(levels[9]);Assert((int)Call("get_Choice")==75,"10/100");
   Run(75);Assert(Patch.state==75&&!Enabled("apply")&&Enabled("restore"),"10/100 install");
   Capture(tag+"-templar");
-  for(int i=1;i<=107;i++)if(Mode.Valid(i)){
+  for(int i=1;i<=207;i++)if(Mode.Valid(i)){
      Patch.state=Mode.Legacy+i;Run(-1);
-     Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==(i>=12),"previous selections "+i);
-     Assert(((string)Call("StateText")).Contains("1.2.3 RC5")&&!ground.Checked,"upgrade hint and default "+i);
-     if(i==3||i==67||i==75||i==87||i==95){
+     Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==Mode.Friendly(i),"previous selections "+i);
+     Assert(((string)Call("StateText")).Contains("1.2.3 RC6")&&ground.Checked==Mode.Ground(i),"upgrade hint and ground setting "+i);
+     if(i==2||i==3||i==67||i==75||i==87||i==95||i==183||i==207){
         Capture(tag+"-upgrade-"+i);
         int writes=Patch.writes;Run(i);
         Assert(Patch.state==i&&Patch.writes==writes+1&&!Enabled("apply"),"upgrade in place "+i);

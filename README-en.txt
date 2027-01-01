@@ -1,7 +1,16 @@
-﻿Chronicon Community Mods  /  1.2.3 RC5
+﻿Chronicon Community Mods  /  1.2.3 RC6
 Combat effects  +  High refresh rate  +  Simplified Chinese UI
 
 Changes
+  RC6 fixes missing numbers at the right edge of Simplified Chinese
+  tooltips. The Infernal Forge sprint blessing now keeps its seven-second
+  duration together at the reported width. Stats and timers are unchanged.
+  The fix also covers wrapped equipment, buff, skill and codex labels.
+  Plunder objectives now measure the same inset used when drawing.
+  Keep your original backup and selections. RC5 users without the Chinese
+  UI component already have identical game files.
+
+RC5 combat effects
   RC5 covers the Holy Fire aura and periodic particles, Provoke ring and
   tethers, selected friendly ground sparks and associated spell lighting.
   At 10% and 25%, nearby friendly bursts, trails, tethers and spell lights
@@ -28,7 +37,7 @@ Previous changes
 
   RC3 fixes clipped quests in the Simplified Chinese quest tracker.
   RC2 fixes intermittent full-brightness Expulsion effects in both rings.
-  Keep the original backup when upgrading from RC1 through RC4.
+  Keep the original backup when upgrading from RC1 through RC5.
 
   Try Player 10% for a Templar using holy bolts and spinning hammers.
   Use 25% if you prefer a more visible trail. Keep Summons at your usual
@@ -48,7 +57,7 @@ Requirements
 
 Installation
   1. Close the game and wait for Steam downloads to finish. If upgrading from
-     community 1.0 through 1.2.3 RC4, keep the backups. For other mods, restore the
+     community 1.0 through 1.2.3 RC5, keep the backups. For other mods, restore the
      original files using the tool that installed it.
   2. Extract the ZIP and open ChroniconMods.exe. Check the detected location.
      If necessary, browse to the folder containing Chronicon.exe and data.win.

@@ -1,6 +1,6 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.2.3 RC5**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc5) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.3 RC6**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc6/Chronicon-Community-Mods-1.2.3-rc6.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc6) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。怪物地板装饰光另有一个独立开关，默认关闭。
 
@@ -8,15 +8,24 @@
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
-## v1.2.3 RC5 测试版 · 劝化骑聚怪减光
+## v1.2.3 RC6 测试版 · 简中提示框修复
+
+地狱熔炉里，「超凡冲刺」的说明曾经只剩一个「秒」字换到下一行，数字 7 却被右边框裁掉了。RC6 在同样的宽度下会把 **「持续7秒」** 一起移到第二行。赐福效果和叠加上限保持原样。
+
+- 装备、增益、技能和图鉴等提示框会为需要换行的中文留足宽度。
+- 掠夺目标说明会按图标和缩进占用的实际空间计算行数，避免压住下一段。
+
+**从 RC5 升级**　启用了简中美化的玩家请退出游戏，保留原版备份，打开 RC6 安装器，核对原选项后点「应用更改」。高刷、减光档位和地板装饰光开关都可沿用。未启用简中美化的 RC5 玩家无需升级。
+
+[离线测试](TESTS.md)覆盖 89 条赐福与诅咒说明，另有 3,002 条中文样本通过测宽检查。实机显示仍待确认。如果还有裁字，请在 [Issues](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new) 附上完整提示框截图、分辨率和界面缩放设置。
+
+## v1.2.3 RC5 · 劝化骑聚怪减光
 
 - **神圣火焰与嘲讽**　补上神圣火焰的脚下光环和周期火花、嘲讽的收缩圈和牵引线，以及奉献、炎辉之路的部分地面粒子。确认来源的嘲讽、牵引和炎辉之路光源也会变淡。
 - **动态限亮**　自身和召唤物分别选档。选 **10% 或 25%** 时，密集叠加的部分友方爆发、拖尾、牵引线和技能光源会进一步变淡。想保留固定亮度，可选 **50% 或更高**。
 - **减弱重复的怪物地板装饰光**　默认关闭，可单独开启。只对来源已确认、预警有效且互相重叠的敌方熔岩池，将后绘制的熔岩池的第二层柔光透明度减半。首个池子、独立池子、所有主层、攻击预警和其他怪物地板均保持原样。
 
-从 RC4 升级时，请保留原版备份，退出游戏后打开 RC5 安装器。确认原有选项，出现升级提示时点「应用更改」。[离线测试](TESTS.md)覆盖 200 种设置组合、连续爆发和熔岩池重叠，实战辨识度和帧率仍需玩家验证。
-
-![RC5 安装器中的自身、召唤物档位和独立的怪物地板装饰光开关](docs/installer-zh.png)
+![安装器中的自身、召唤物档位和独立的怪物地板装饰光开关](docs/installer-zh.png)
 
 ## v1.2.3 RC4 · 地狱火雨减光
 
@@ -36,9 +45,9 @@ RC2 升级至 RC3 时，仅启用简中界面的组合需要更新游戏文件�
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc5.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc6.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc6/Chronicon-Community-Mods-1.2.3-rc6.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC4 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC5 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
 
 ## 战斗特效减光
 
@@ -133,4 +142,4 @@ RC2 升级至 RC3 时，仅启用简中界面的组合需要更新游戏文件�
 
 仓库包含安装器和渲染源码、验证工具、预制的 UI 与字形图集差分。游戏文件由安装器在玩家本机生成。UI 制作工具链未全部包含。字体声明与许可仅适用于相应字体。
 
-[下载 RC5 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-DevKit-1.2.3-rc5.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)
+[下载 RC6 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc6/Chronicon-Community-DevKit-1.2.3-rc6.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)

@@ -88,6 +88,9 @@ static int rowLimit(const UiString *str,int fid,int units,int *singleWidth){
     if(done&&n-split<=2&&earlier>0&&earlierWidth*2>=cap&&earlier<split)split=earlier;
     return split;
 }
+#ifdef UI_TIPS
+#include "tooltip.h"
+#endif
 /* All three call sites originally used argc=2. They now pass the address
    of the local width in r9 instead. Always dispatch the real function. */
 UiValue *uiLineEnd(void *self,void *other,UiValue *out,const UiValue *bound,
@@ -97,9 +100,17 @@ UiValue *uiLineEnd(void *self,void *other,UiValue *out,const UiValue *bound,
        argv[0]->kind!=1||argv[1]->kind!=1||(v->kind!=0&&v->kind!=7))return v;
     const UiString *key=argv[0]->str;
     if(!key||!key->s||key->s[0]!=10||key->s[1]!=0)return v;
+#ifdef UI_TIPS
+    double width=uiNumber(bound);
+    if(!(width>=40&&width<=384))return v;
+    int fid=ADDR(int,0x390ad58);
+    int limit=(fid==8||fid==15)?tipSpan(argv[1]->str,fid,(int)width,1):
+              rowLimit(argv[1]->str,fid,(int)width,0);
+#else
     double width=bound->kind==0?bound->real:bound->kind==7?(double)bound->number:0;
     if(!(width>=40&&width<=384))return v;
     int limit=rowLimit(argv[1]->str,ADDR(int,0x390ad58),(int)width,0);
+#endif
     if(limit>0){
         double old=v->kind==0?v->real:(double)v->number;
         if(old==0||old>limit){

@@ -37,7 +37,7 @@ if sha(src)!=expected:parser.error('Input hash mismatch. Check the game build an
 pe=pefile.PE(data=src,fast_load=True)
 pe.parse_data_directories(directories=[1,6])
 B=pe.OPTIONAL_HEADER.ImageBase
-coff=(here/(f'fx{1 if basic&1 else basic}.obj' if usefx else 'ui.obj' if uiOnly else 'camera.obj')).read_bytes()
+coff=(here/(f'fx{basic}.obj' if usefx else 'ui.obj' if uiOnly else 'camera.obj' if fpsOnly else 'cameraUI.obj')).read_bytes()
 codeName=b'.uitext' if uiOnly else b'.cam160'
 varsName=b'.uidata' if uiOnly else b'.camdat'
 def get(fmt,off):return struct.unpack_from('<'+fmt,coff,off)
@@ -225,6 +225,33 @@ if not uiOnly:put(off,call(named['samplePrimitive'])+b'\x90')
 # All changes to font metrics, controls, colours and dialogue are confined
 # to UI builds. The FPS-only path retains the original UI instruction bytes.
 if not fpsOnly:
+ # Only measured plain-text tooltip rows. Exclude fixed widgets, menu
+ # centering, coloured text, interaction rectangles and the quest tracker.
+ from tooltip_sites import TIP_SITES
+ for sites in TIP_SITES.values():
+  for at in sites:
+   off=pe.get_offset_from_rva(at)
+   assert src[off:off+5]==call(target['dispatch'])
+   # Verify the actual string_width_ext ID load and three-argument call.
+   starts=[off-d for d in (26,27,29,34,35,40) if src[off-d:off-d+2]==bytes.fromhex('8b05')
+           and src[off-d+6:off-d+16]==bytes.fromhex('8944242041b903000000')]
+   assert len(starts)==1
+   p=starts[0]
+   assert at+(p-off)+6+struct.unpack_from('<i',src,p+2)[0]==0x3a95f00
+   put(off,call(named['uiTipWidth']))
+ # Plunder objective. The draw call subtracts 32 for its icon plus
+ # 12 and 9 for the two insets. Use that same width for both measures.
+ for rva,signature in ((0xcefade,'ba0c000000488d8dc8010000'),
+                       (0xcefaf6,'ba09000000488d8d28020000'),
+                       (0xcf0053,'4c8d85c8010000ba20000000'),
+                       (0xcf006c,'4c8d8528020000'),
+                       (0xcf0080,'4c8bc0488d95d0000000488d4de0')):
+  assert pe.get_data(rva,len(signature)//2)==bytes.fromhex(signature)
+ for at in (0xcf01d7,0xcf0345):
+  off=pe.get_offset_from_rva(at)
+  assert src[off:off+17]==bytes.fromhex('41b820000000488d95d0000000488d4de0')
+  assert src[off+17:off+22]==b'\xe8'+struct.pack('<i',0x13f9b0-at-22)
+  put(off+2,bytes([32+12+9]))
  # questTrackerRefresh already drew the title at +13b7. With a blank
  # objective (including q_dlc3_5, stage 1), its empty-string check also
  # skipped the title measurement. Always count the measured, wrapped title.

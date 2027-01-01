@@ -1,4 +1,4 @@
-# Chronicon 社区模组 1.2.3 RC5
+# Chronicon 社区模组 1.2.3 RC6
 
 ## 直接编译安装器
 
@@ -42,6 +42,18 @@ python -B build_installer.py
 
 普通文字的纵坐标计算在 `render/glyph_y.py`，只用于中文 UI。高刷对话在 `render/speech_sites.py` 和 `render/integration.h`，仅在绘制气泡时查找当前帧已接受的角色位移。安装器、渲染地址和分类均与指定游戏构建绑定。
 
+## 1.2.3 RC6 简中提示框回归
+
+`render/build.py` 为带简中的组合单独编译 `cameraUI.obj` 和 `fx3.obj`。只有四个带简中的组合会定义 `UI_TIPS`。旧版 RC5 的识别表为 `installer/Rc123R5Catalog.cs`。
+
+`render/tooltip_sites.py` 列出动态测量普通文字的调用点。链接时会检查调用的函数、参数个数和原始字节。掠夺目标的宽度和高度计算需与绘制时的图标和两层缩进一致。`render/tooltip.h` 负责按段确认换行和选择带数字的短分句断点。它与 `flow.h` 共用已有的测高及绘制入口，不改语言文件。
+
+重建组件后，使用本机 1.63.2 的原版简中语言目录运行以下测试。若要核对旧版表现，可在命令末尾加 `--previous` 和本地 RC5 编译出的 `render/ChroniconUI.exe` 路径，旁边须保留对应的 `mapUI.json`。
+
+```powershell
+python -B render/verify_tooltip.py ui-atlas.bin 'C:\Games\Chronicon\locale\CN'
+```
+
 ## 1.2.3 RC5 渲染与兼容
 
 RC4 的 96 组旧摘要保存在 installer/Rc123R4Catalog.cs。RC5 的四套模板保留原先 96 个组合的索引，后接 96 个开启地板柔光减弱的组合，最后是 4 个只开地板开关的组合。加上四种基础模式，共 200 种选择。CHRVFX12 标志后依次为自身比例、召唤物比例、0xAA 关闭或 0xAB 开启地板选项、0x55 结尾。
@@ -71,7 +83,7 @@ foreach ($hz in 120,144,160,165,240) {
 & .\test_friendly.exe
 Pop-Location
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /codepage:65001 /platform:x64 /out:stage\Upgrade121Tests.exe tests\Upgrade121Tests.cs installer\Patch.cs installer\Mode.cs installer\Catalog.cs installer\FxCatalog.cs installer\LegacyCatalog.cs installer\PrevCatalog.cs installer\PrevFxCatalog.cs installer\Rc122FxCatalog.cs installer\Rc123FxCatalog.cs installer\Rc123R2Catalog.cs installer\Rc123R3Catalog.cs installer\Rc123R4Catalog.cs
+& $csc /nologo /codepage:65001 /platform:x64 /out:stage\Upgrade121Tests.exe tests\Upgrade121Tests.cs installer\Patch.cs installer\Mode.cs installer\Catalog.cs installer\FxCatalog.cs installer\LegacyCatalog.cs installer\PrevCatalog.cs installer\PrevFxCatalog.cs installer\Rc122FxCatalog.cs installer\Rc123FxCatalog.cs installer\Rc123R2Catalog.cs installer\Rc123R3Catalog.cs installer\Rc123R4Catalog.cs installer\Rc123R5Catalog.cs
 & .\stage\Upgrade121Tests.exe
 & $csc /nologo /codepage:65001 /out:stage\ComfortTests.exe tests\ComfortTests.cs installer\Comfort.cs
 & .\stage\ComfortTests.exe
@@ -84,8 +96,8 @@ $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 ```powershell
 python -B tests/test_install.py $exe $data
 python -B tests/test_fx.py $exe $data
-# 如果已有解压后的 1.2.3 RC4 开发包，可以另外验证升级和还原
-python -B tests/test_upgrade.py $exe $data ..\v1.2.3-rc4
+# 如果已有解压后的 1.2.3 RC5 开发包，可以另外验证升级和还原
+python -B tests/test_upgrade.py $exe $data ..\v1.2.3-rc5
 ```
 
 ## 安装器命令行

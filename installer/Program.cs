@@ -5,8 +5,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Chronicon Community Mods")]
 [assembly: AssemblyDescription("Friendly combat effects, high refresh and Simplified Chinese UI for Steam build 27687625")]
 [assembly: AssemblyProduct("Chronicon Community Mods")]
-[assembly: AssemblyVersion("1.2.3.5")]
-[assembly: AssemblyInformationalVersion("1.2.3-rc5")]
+[assembly: AssemblyVersion("1.2.3.6")]
+[assembly: AssemblyInformationalVersion("1.2.3-rc6")]
 
 namespace ChroniconCommunity
 {

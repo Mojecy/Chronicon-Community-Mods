@@ -10,7 +10,7 @@ namespace ChroniconCommunity {
         internal static bool Ground(int mode) { return mode>=108 && mode<=207; }
         internal static bool Friendly(int mode) { return mode>=12 && mode<204; }
         internal static bool Earlier(int mode) {
-            return (5<=mode && mode<=7) || (mode>Legacy && mode<=Legacy+107 && Valid(mode-Legacy));
+            return (5<=mode && mode<=7) || (mode>Legacy && Valid(mode-Legacy));
         }
         internal static int Selected(int mode) {
             if(!Earlier(mode)) return mode;

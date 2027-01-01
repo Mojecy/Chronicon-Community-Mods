@@ -31,9 +31,11 @@ if __name__=='__main__':
     Path('shaders.h').write_text(shader('fullscreen','vs_4_0')+shader('compose','ps_4_0')+shader('composeTags','ps_4_0')+shader('validate','cs_5_0'),encoding='ascii')
     flags=[zig,'cc','-target','x86_64-windows-gnu','-march=x86_64','-O2','-g0','-fno-stack-protector','-fno-ident','-funwind-tables','-ffreestanding','-fno-builtin','-fasynchronous-unwind-tables','-fno-function-sections','-fno-data-sections','-Werror']
     sp.run(flags+['-c','camera.c','-o','camera.obj'],check=True,env=env)
-    sp.run(flags+['-c','ui.c','-o','ui.obj'],check=True,env=env)
-    for basic in (0,1,2):
-        sp.run(flags+[f'-DFX_BASIC={basic}','-c','fx.c','-o',f'fx{basic}.obj'],check=True,env=env)
+    sp.run(flags+['-DUI_TIPS','-c','camera.c','-o','cameraUI.obj'],check=True,env=env)
+    sp.run(flags+['-DUI_TIPS','-c','ui.c','-o','ui.obj'],check=True,env=env)
+    for basic in (0,1,2,3):
+        defs=['-DUI_TIPS'] if basic&2 else []
+        sp.run(flags+defs+[f'-DFX_BASIC={basic}','-c','fx.c','-o',f'fx{basic}.obj'],check=True,env=env)
     if '--test' in sys.argv:
         Path('fixture.h').write_text(shader('fixture','ps_4_0')+shader('solid','ps_4_0')+shader('copyGamma','ps_4_0')+shader('quad','vs_4_0')+shader('textureQuad','ps_4_0')+shader('lightPass','ps_4_0')+shader('dynamicVS','vs_4_0')+shader('dynamicPS','ps_4_0')+shader('lampMultiply','ps_4_0')+shader('twoMaps','ps_4_0')+shader('landscape','ps_4_0'),encoding='ascii')
         for suite in ['scene_test','present_test','timing_test']:

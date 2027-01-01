@@ -1,18 +1,27 @@
 # Chronicon Community Mods
 
-[**Download v1.2.3 RC5**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc5) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.2.3 RC6**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc6/Chronicon-Community-Mods-1.2.3-rc6.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc6) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial release candidate requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
 
-## v1.2.3 RC5 test build · Templar effects in crowds
+## v1.2.3 RC6 test build · Simplified Chinese tooltips
+
+The Infernal Forge tooltip for the blessing “超凡冲刺” could clip the number 7 at the right edge. RC6 keeps **“持续7秒”** together on the next line at the reported width. The duration and stack limit are unchanged.
+
+- Equipment, buffs, skills and codex entries now reserve enough space for wrapped Chinese text.
+- Plunder objectives account for icons and indentation when calculating the number of lines so the next paragraph has room.
+
+**Upgrading from RC5** · If you use the Simplified Chinese UI, close the game, keep the original backup and run the RC6 installer. Check your existing options and select **Apply changes**. High refresh, dimming levels and the ground glow switch carry over. RC5 users without the Chinese UI can stay on their current build.
+
+[Offline tests](../TESTS.md) covered 89 blessing and curse descriptions and an additional 3,002 samples for text width. In-game confirmation is still needed. If any text is clipped, please [report it](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new) with a screenshot of the entire tooltip, resolution and UI scale.
+
+## v1.2.3 RC5 · Templar effects in crowds
 
 - **Holy Fire and Provoke** now dim the aura, periodic sparks, shrinking ring and pull tethers. RC5 also covers selected friendly ground particles and spell lights.
 - **Dynamic dimming** applies at **10% and 25%** for Player and Summons. Selected bursts, trails, tethers and spell lights dim further when they overlap. Choose **50% or higher** for a fixed level.
 - **Dim overlapping enemy ground glow** is independent and **off by default**. When two verified enemy lava pools overlap and their warnings are active, only the secondary halo of the second pool drops to half opacity. Single pools, the first pool, all main layers, attack warnings and other hostile ground effects stay unchanged.
 
-To upgrade from RC4, close the game, keep your original backup, open the RC5 installer and confirm your settings. Select **Apply changes** if prompted. [Offline tests](../TESTS.md) covered all 200 combinations, repeated bursts and overlapping lava. Visibility and frame rates still need testing in live combat.
-
-![RC5 installer with Player and Summons levels and an independent enemy ground glow switch](installer-en.png)
+![Installer with Player and Summons levels and an independent enemy ground glow switch](installer-en.png)
 
 ## v1.2.3 RC4 · Hellfire
 
@@ -30,9 +39,9 @@ The [offline checks](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.
 
 ## Install
 
-1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
+1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc6/Chronicon-Community-Mods-1.2.3-rc6.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
 2. Extract the archive and run `ChroniconMods.exe`. Check the detected game folder. If necessary, select the folder containing `Chronicon.exe` and `data.win`.
-3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC4 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
+3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC5 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
 
 ## Combat effects
 
@@ -52,7 +61,7 @@ The optional **Comfort preset** changes global flash, shake, bloom and heat effe
 
 ## High refresh rate
 
-RC5 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
+RC6 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
 
 Use a **120–240 Hz** display mode with **VSync enabled** and a single viewport. This requires Direct3D 11 feature level 11.0. The renderer interpolates camera movement, supported characters and world labels between 60 game updates per second. Sprite animations retain their original poses. Loss of focus, split screen, disabled VSync and unsupported refresh rates return to native presentation.
 
@@ -122,4 +131,4 @@ Exit the game and click **Restore original** before uninstalling or updating the
 
 The repository contains installer and renderer sources, tests and prebuilt deltas. The complete UI and font authoring pipeline is not included.
 
-[RC5 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-DevKit-1.2.3-rc5.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)
+[RC6 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc6/Chronicon-Community-DevKit-1.2.3-rc6.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)

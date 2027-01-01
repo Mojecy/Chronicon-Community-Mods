@@ -117,6 +117,11 @@ namespace ChroniconCommunity
             if(i>=0)return i;
             i=Array.IndexOf(FxCatalog.Exe,digest);
             if(i>=0)return 12+i;
+            // RC3 through RC5 use the same four non-FX binaries.
+            i=Array.IndexOf(Rc123R5Catalog.Basic,digest);
+            if(i>0)return Mode.Legacy+i;
+            i=Array.IndexOf(Rc123R5Catalog.Fx,digest);
+            if(i>=0)return Mode.Legacy+12+i;
             i=Array.IndexOf(Rc123R4Catalog.Exe,digest);
             if(i>=0)return Mode.Legacy+12+i;
             i=Array.IndexOf(Rc123R3Catalog.Exe,digest);
