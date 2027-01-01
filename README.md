@@ -1,20 +1,30 @@
 # Chronicon Community Mods
 
-[**下载玩家版 v1.2.3 RC4**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-Mods-1.2.3-rc4.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc4) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**下载玩家版 v1.2.3 RC5**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip) · [4K 实机对比](#4k-实机对比) · [图文公告](docs/announcement-zh.md) · [发布说明](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc5) · [English](docs/English.md) · [反馈问题](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
-高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。
+高刷新率让跑图更顺，简中 UI 放大装备词条和任务文字，战斗特效减光可以分别调低自身和召唤物的特效。三个组件可以独立开关。怪物地板装饰光另有一个独立开关，默认关闭。
 
 > **适用范围**　[Steam 版 Chronicon](https://store.steampowered.com/app/375480/Chronicon/) · Windows x64 · 1.63.2 · Build 27687625
 >
 > 这是非官方社区测试版，需自备游戏。版本不符时安装器会停止操作。
 
-## v1.2.3 RC4 测试版 · 地狱火雨减光
+## v1.2.3 RC5 测试版 · 劝化骑聚怪减光
+
+- **神圣火焰与嘲讽**　补上神圣火焰的脚下光环和周期火花、嘲讽的收缩圈和牵引线，以及奉献、炎辉之路的部分地面粒子。确认来源的嘲讽、牵引和炎辉之路光源也会变淡。
+- **动态限亮**　自身和召唤物分别选档。选 **10% 或 25%** 时，密集叠加的部分友方爆发、拖尾、牵引线和技能光源会进一步变淡。想保留固定亮度，可选 **50% 或更高**。
+- **减弱重复的怪物地板装饰光**　默认关闭，可单独开启。只对来源已确认、预警有效且互相重叠的敌方熔岩池，将后绘制的熔岩池的第二层柔光透明度减半。首个池子、独立池子、所有主层、攻击预警和其他怪物地板均保持原样。
+
+从 RC4 升级时，请保留原版备份，退出游戏后打开 RC5 安装器。确认原有选项，出现升级提示时点「应用更改」。[离线测试](TESTS.md)覆盖 200 种设置组合、连续爆发和熔岩池重叠，实战辨识度和帧率仍需玩家验证。
+
+![RC5 安装器中的自身、召唤物档位和独立的怪物地板装饰光开关](docs/installer-zh.png)
+
+## v1.2.3 RC4 · 地狱火雨减光
 
 装备词条「地狱火」触发的火雨现在会跟随「自身」档位变淡。确认由召唤物施放的火雨跟随「召唤物」档位。
 
 劝化骑建议先用 **自身 10%**，召唤物保持原档。火球、拖尾、照明和落地爆闪都会减光。10% 和 25% 还会减少同一区域内重复绘制的火球和爆闪。选 50% 或更高可以保留全部轨迹。敌方和无法确认来源的火雨保持原样。
 
-RC3 用户使用 RC4 测试包时，退出游戏并保留原版备份，解压后打开安装器，确认原档位并点击「应用更改」。[离线验证](TESTS.md)覆盖了密集叠加和敌我混合场景，实战帧率仍待确认。
+[RC4 离线验证](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc4/TESTS.md)覆盖了密集叠加和敌我混合场景。
 
 ## v1.2.3 RC3 修复右上角任务标题截断
 
@@ -22,29 +32,27 @@ RC2 升级至 RC3 时，仅启用简中界面的组合需要更新游戏文件�
 
 完成航海任务后，「又回来了」第一阶段没有目标文字，右上角的追踪栏可能只显示半个标题。RC3 会为单独出现的任务标题留足高度，任务目标和进度保持原样。
 
-[离线检查](TESTS.md)覆盖 105 个任务标题和 199 条目标，其中 5 条目标为空。实际游玩中的显示效果仍待确认。
-
-![安装器示例，自身 10%、召唤物 100%](docs/installer-zh.png)
+[离线检查](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc3/TESTS.md)覆盖 105 个任务标题和 199 条目标，其中 5 条目标为空。实际游玩中的显示效果仍待确认。
 
 ## 快速安装
 
-1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc4.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-Mods-1.2.3-rc4.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
+1. 退出游戏并等待 Steam 更新完成。下载 **[Chronicon-Community-Mods-1.2.3-rc5.zip](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip)**。安装器未签名，运行前请核对[压缩包的 SHA-256](docs/release-sha256.txt)。
 2. 解压并运行 `ChroniconMods.exe`，核对识别出的游戏目录。手动选择时，选同时包含 `Chronicon.exe` 和 `data.win` 的文件夹。
-3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC3 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
+3. 选好组件，点 **应用更改**。验证完成后从 Steam 启动。从社区版 1.0 至 1.2.3 RC4 升级的用户请保留原版备份，出现升级提示时沿用原选择即可。其他修改相同文件的补丁请先用原工具还原。
 
 ## 战斗特效减光
 
-**玩劝化骑的朋友，先把「自身」调到 10%，再和 25% 对比。** 试试在同一张图拉一群怪，观察新星连爆时能否看清脚下的预警圈，以及战锤的轨迹是否还清楚。两轮请保持召唤物档位不变，关闭「舒适预设」。
+**劝化骑建议从自身 10%、召唤物 25% 开始。** 先关闭地板装饰光开关和「舒适预设」，只测试嘲讽与神圣火焰，再加回战锤、审判和装备火雨。在同一张图把自身改到 25%，观察能否看清预警圈和战锤轨迹。最后保持两个档位不变，单独切换地板开关，对比重叠的敌方熔岩池。
 
 - 保留 **10%** 档。劝化光弹、战锤风暴锤尾、神圣新星、驱逐和女神化身的审判爆炸都补上了减光。RC2 还修复了驱逐的两处爆发偶尔恢复原亮度的问题。
 - 其他职业也补上了部分特效，包括龙之践踏、霜爆之箭、火焰风暴、战斧新星、光芒之矛和激光无人机的部分弹道。
 - [RC2 离线测试](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc2/TESTS.md)中，驱逐的 64 个专项用例全部通过，检查的 18 个预警、敌方效果及共用函数与原版一致。怪群里多层特效和泛光叠加后的实际观感仍待实机验证。[查看覆盖范围](FX-COVERAGE.md)
 
-自身和召唤物各有 **10%、25%、50%、75%、100%** 五档。数值越小，支持的特效越淡。想保留机械师的枪火，只压低无人机闪光，可以先试 **自身 100%、召唤物 25%**。两项都设为 100% 可关闭减光。
+自身和召唤物各有 **10%、25%、50%、75%、100%** 五档。数值越小，支持的特效越淡。想保留机械师的枪火，只压低无人机闪光，可以先试 **自身 100%、召唤物 25%**。两项都设为 100% 可关闭友方减光，不会改变地板装饰光开关。
 
 档位控制部分友方图层的透明度或加色粒子的亮度。技能光源会保留部分地面照明，多层特效仍可能叠得很亮。部分无人机的炮管会跟开火闪光一起变淡。敌方预警和来源不明的效果沿用原绘制参数。
 
-**如果怪物预警或弹道变淡**，请关闭减光并点击「应用更改」，再[反馈地图、敌人、技能、两个档位和舒适预设状态](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new)。
+**如果怪物预警或弹道变淡**，请退出游戏，关闭「战斗特效减光」和「减弱重复的怪物地板装饰光」，点击「应用更改」，再[反馈地图、敌人、技能、两个档位、地板开关和舒适预设状态](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new)。
 
 **舒适预设** 单独修改全局闪光、震屏、泛光和热浪设置，可能影响敌我双方的光晕。只需调节友方特效时请保持关闭。
 
@@ -125,4 +133,4 @@ RC2 升级至 RC3 时，仅启用简中界面的组合需要更新游戏文件�
 
 仓库包含安装器和渲染源码、验证工具、预制的 UI 与字形图集差分。游戏文件由安装器在玩家本机生成。UI 制作工具链未全部包含。字体声明与许可仅适用于相应字体。
 
-[下载 RC4 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-DevKit-1.2.3-rc4.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)
+[下载 RC5 开发包](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-DevKit-1.2.3-rc5.zip) · [构建说明](BUILD.md) · [测试记录](TESTS.md) · [字体来源与许可](FONT-NOTICES.txt)

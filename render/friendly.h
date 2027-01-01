@@ -103,13 +103,25 @@ static int fxColour(const UiValue *src,UiValue *dst,unsigned pct){
     else dst->number=(int)rgb;
     return 1;
 }
+#ifndef FX_FIXTURE
+#include "density.h"
+static unsigned v5Light(const void*,uintptr_t);
+#endif
 UiValue *fxLamp(void *p,void *other,UiValue *out,int count,unsigned fn,UiValue **argv){
     UiValue *local[6], colour;
     if(count==6 && argv){
-        unsigned pct=fxPct(fxChannel(p,-1));
+#ifdef FX_FIXTURE
+        unsigned channel=fxChannel(p,-1);
+#else
+        unsigned channel=v5Light(p,(uintptr_t)__builtin_return_address(0)-(uintptr_t)image());
+#endif
+        unsigned pct=fxPct(channel);
         /* Leave a small pool of terrain light. Only the two spell loops
            call this adapter. Neither the player nor ambient lamp does. */
         if(pct<100 && fxColour(argv[3],&colour,20+4*pct/5)){
+#ifndef FX_FIXTURE
+            v5Tint(&colour,argv,V5_LAMP,channel,pct);
+#endif
             for(int i=0;i<6;i++)local[i]=argv[i];
             local[3]=&colour;
             argv=local;

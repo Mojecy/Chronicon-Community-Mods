@@ -16,7 +16,7 @@ p.add_argument('--builds',default='0,1,2,3')
 args=p.parse_args()
 render=args.render.resolve()
 sys.path.insert(0,str(render))
-from protected_fx import PROTECTED
+from protected_fx import verify_protected
 spec=importlib.util.spec_from_file_location('native',render.parent/'tests/native/verify_native.py')
 native=importlib.util.module_from_spec(spec)
 sys.argv=[sys.argv[0],str(args.original),str(render),'--strict']
@@ -35,8 +35,7 @@ def check(idx):
     meta=json.loads((render/f'mapFx{idx}.json').read_text())
     assert hashlib.sha256(image).hexdigest()==meta['hash']
     pe=pefile.PE(data=image,fast_load=True)
-    for r,n,h,name in PROTECTED:
-        assert hashlib.sha256(pe.get_data(r,n)).hexdigest()==h,name
+    verify_protected(pe,None if args.rc3 else meta)
     # The Step event contains the damage call, slow and breakable checks.
     # Exclude only the exact 5-byte visual dispatch and the sprite draw.
     for r,n in ((0x1f08c30,0x4c5),(0x1f09100,0x1914),(0x1f0aa20,0x5fc),(0x24ead00,0x69c),(0x24eb3a0,0x64),(0x24eb410,0x843),(0x24ebc60,0x6a),(0x24ebcd0,0x1032)):

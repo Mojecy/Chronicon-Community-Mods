@@ -93,6 +93,8 @@ for at,dest,old,new,argc,prefix in SITES:
 target.update(imports)
 if usefx:
  from particle_sites import TARGETS,sites,table
+ from fx5_sites import TARGETS5,CALLS5,STEP5
+ target.update(TARGETS5)
  assert (here/'particle_table.inc').read_text('ascii')==table()
  target.update(TARGETS,fxNativeSprite=0x29870b0,fxBeginWith=0x28c0dd0,fxGameRainDraw=0x1f0aa20)
 symbols={}
@@ -169,6 +171,20 @@ if usefx:
  pe.parse_data_directories(directories=[5])
  assert any(e.type==10 and e.rva==slot for b in pe.DIRECTORY_ENTRY_BASERELOC for e in b.entries)
  put(pe.get_offset_from_rva(slot),struct.pack('<Q',B+named['fxRainDraw']))
+ # The SYSTEM Begin Step callback delimits a logic tick. Keep its DIR64
+ # relocation. Call the original function with unmodified arguments.
+ label,entry=struct.unpack('<QQ',pe.get_data(STEP5-8,16))
+ assert pe.get_string_at_rva(label-B)==b'gml_Object_SYSTEM_Step_1'
+ assert entry==B+target['v5GameStep']
+ assert any(e.type==10 and e.rva==STEP5 for b in pe.DIRECTORY_ENTRY_BASERELOC for e in b.entries)
+ put(pe.get_offset_from_rva(STEP5),struct.pack('<Q',B+named['v5BeginStep']))
+ for at,(old,wrapper) in CALLS5.items():
+  off=pe.get_offset_from_rva(at)
+  assert src[off:off+5]==call(target[old]),hex(at)
+  if wrapper=='v5Particles':
+   assert any(src[off-j:off-j+2]==b'\x8b\x05' and
+              at-j+6+struct.unpack_from('<i',src,off-j+2)[0]==0x3a1d5b8 for j in range(6,56)),hex(at)
+  put(off,call(named[wrapper]))
  for at,kind,wrapper,old,argc,tint,api in sites():
   off=pe.get_offset_from_rva(at)
   assert src[off:off+5]==call(target[old]),hex(at)

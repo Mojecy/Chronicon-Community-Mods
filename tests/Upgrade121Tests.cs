@@ -1,4 +1,4 @@
-// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog,Rc122FxCatalog,Rc123FxCatalog,Rc123R2Catalog,Rc123R3Catalog}.cs.
+// Compile with installer/{Patch,Mode,Catalog,FxCatalog,LegacyCatalog,PrevCatalog,PrevFxCatalog,Rc122FxCatalog,Rc123FxCatalog,Rc123R2Catalog,Rc123R3Catalog,Rc123R4Catalog}.cs.
 // Runs against the generated manifests only. Never launches or patches a game.
 using System;
 using System.Text;
@@ -11,7 +11,7 @@ namespace ChroniconCommunity {
         }
         public static int Main() {
             try {
-                Require(Catalog.Exe.Length==4 && FxCatalog.Exe.Length==96,"Current catalog sizes");
+                Require(Catalog.Exe.Length==4 && FxCatalog.Exe.Length==196,"Current catalog sizes");
                 Require(LegacyCatalog.Basic.Length==3 && LegacyCatalog.Fx.Length==60,"Legacy catalog sizes");
                 string old=String.Concat(LegacyCatalog.Basic)+String.Concat(LegacyCatalog.Fx);
                 using(var sha=SHA256.Create()){
@@ -65,10 +65,23 @@ namespace ChroniconCommunity {
                     string digest=BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(rc3))).Replace("-","").ToLowerInvariant();
                     Require(digest=="97fb170990949d03bafb722334b8adc1ea6a406a521d6decf5a24a19976c2253","RC3 catalog order and contents");
                 }
-                for(int i=0;i<=107;i++)if(Mode.Valid(i)){
+                Require(Rc123R4Catalog.Exe.Length==96,"RC4 FX configuration count");
+                using(var sha=SHA256.Create()){
+                    string rc4=String.Concat(Catalog.Exe)+String.Concat(Rc123R4Catalog.Exe);
+                    string digest=BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(rc4))).Replace("-","").ToLowerInvariant();
+                    Require(digest=="630ce45c248d33eed35bef149df3608c6376c7857a739594b99ee8e8764cd257","RC4 catalog order and contents");
+                }
+                for(int i=0;i<=207;i++)if(Mode.Valid(i)){
                     string current=i<4?Catalog.Exe[i]:FxCatalog.Exe[i-12];
                     Require(Patch.ExecutableMode(current)==i && Mode.Selected(i)==i,"Current mode "+i);
-                    Require(Mode.Make(i&3,Mode.Player(i),Mode.Summon(i))==i,"FX levels "+i);
+                    Require(Mode.Make(i&3,Mode.Player(i),Mode.Summon(i),Mode.Ground(i))==i,"FX levels "+i);
+                    if(i>=108){
+                        Require(Mode.Ground(i)&&Mode.Make(i&3,Mode.Player(i),Mode.Summon(i))==(i>=204?i-204:i-96),"Independent ground option "+i);
+                        continue;
+                    }
+                    string oldRC4=i<4?Catalog.Exe[i]:Rc123R4Catalog.Exe[i-12];
+                    int rc4Mode=Patch.ExecutableMode(oldRC4);
+                    Require(rc4Mode==(i<4?i:Mode.Legacy+i) && Mode.Selected(rc4Mode)==i && !Mode.Ground(i),"RC4 configuration "+i);
                     string oldRC2=i<4?Rc123R2Catalog.Basic[i]:Rc123R2Catalog.Fx[i-12];
                     int rc2Mode=Patch.ExecutableMode(oldRC2);
                     Require(Mode.Selected(rc2Mode)==i && Mode.Earlier(rc2Mode)==(i>=12 || (i&2)!=0),"RC2 configuration "+i);
@@ -103,7 +116,7 @@ namespace ChroniconCommunity {
                 Require(upgrades+same==63,"Legacy coverage");
                 Require(from121==63 && from122==60,"1.2.1 / 1.2.2 RC1 upgrade coverage");
                 Require(fromRC2==98 && fromRC3==96,"1.2.3 RC2 / RC3 upgrade coverage");
-                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=63 unchanged=1, 1.2.2 RC1 upgrades=62 unchanged=2, 1.2.3 RC1 upgrades=98 unchanged=2, RC2 upgrades=98 unchanged=2, RC3 upgrades=96 unchanged=4, current=100",upgrades,same);
+                Console.WriteLine("PASS 1.2 upgrades={0} unchanged={1}, 1.2.1 upgrades=63 unchanged=1, 1.2.2 RC1 upgrades=62 unchanged=2, 1.2.3 RC1 upgrades=98 unchanged=2, RC2 upgrades=98 unchanged=2, RC3 upgrades=96 unchanged=4, RC4 upgrades=96 unchanged=4, current=200",upgrades,same);
                 return 0;
             }catch(Exception ex){
                 Console.Error.WriteLine(ex.Message);

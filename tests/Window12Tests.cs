@@ -34,8 +34,8 @@ public static void Guard(){
 }
 public static int Check(string root){
  Guard();reads++;if(root!=folder)throw new Exception("Invalid path: "+root);
- if(state==155)throw new IncompleteInstallException();
- if(state==156)throw new IOException("原始备份缺失或校验失败，请用 Steam 验证游戏文件并保留旧备份。\r\nOriginal backup missing or damaged. Verify files in Steam and keep the old backup.");
+ if(state==455)throw new IncompleteInstallException();
+ if(state==456)throw new IOException("原始备份缺失或校验失败，请用 Steam 验证游戏文件并保留旧备份。\r\nOriginal backup missing or damaged. Verify files in Steam and keep the old backup.");
  return state;
 }
 public static void Apply(string root,int mode){
@@ -65,7 +65,7 @@ static void Run(int mode){
  if(mode==-99)Call("ComfortButton",null,EventArgs.Empty);
  else Call("Run",mode);
  if((bool)Get("busy")){
-  Assert(!Enabled("restore")&&!Enabled("apply")&&!Enabled("browse")&&((TextBox)Get("path")).ReadOnly,"Not disarmed during pending operation");
+  Assert(!Enabled("restore")&&!Enabled("apply")&&!Enabled("browse")&&!Enabled("ground")&&((TextBox)Get("path")).ReadOnly,"Not disarmed during pending operation");
   Call("Run",1);
  }
  var timer=System.Diagnostics.Stopwatch.StartNew();
@@ -113,9 +113,13 @@ foreach(bool zh in new bool[]{true,false}){
    IntPtr h=w.Handle;
    foreach(Control q in w.Controls){IntPtr handle=q.Handle;}
   CheckBox motion=(CheckBox)Get("motion"),ui=(CheckBox)Get("ui");TextBox path=(TextBox)Get("path");
-  Assert((bool)Get("zh")==zh&&!Enabled("apply")&&!Enabled("restore"),"Startup controls");
+  var ground=(CheckBox)Get("ground");
+  Assert((bool)Get("zh")==zh&&!Enabled("apply")&&!Enabled("restore")&&!ground.Enabled&&!ground.Checked,"Startup controls");
   Patch.state=Patch.writes=Patch.reads=0; Run(-1);
-  Assert(path.Text==Patch.folder&&(int)Get("active")==0&&motion.Enabled&&ui.Enabled,"Auto-check");
+  Assert(path.Text==Patch.folder&&(int)Get("active")==0&&motion.Enabled&&ui.Enabled&&ground.Enabled&&!ground.Checked,"Auto-check");
+  ground.Checked=true;
+  Assert((int)Call("get_Choice")==204&&Enabled("apply"),"Ground-only");
+  ground.Checked=false;
   motion.Checked=ui.Checked=true;
   Assert(Enabled("apply")&&!Enabled("restore"),"Both selected, original");
   Capture(tag); Console.WriteLine(w.Size);
@@ -132,16 +136,16 @@ foreach(bool zh in new bool[]{true,false}){
    Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled&&Patch.reads==reads,"Unsafe path accepted");
   }
   path.Text=Patch.folder;
-  foreach(int m in new[]{-1,-2,4,8,11,108,256,260,264,267,364,156}){
+  foreach(int m in new[]{-1,-2,4,8,11,208,256,260,264,267,364,456}){
    Patch.state=m;Run(-1);
    Assert(!Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Unsafe mode allowed");
   }
-  Capture(tag+"-error");Patch.state=155; Run(-1);
+  Capture(tag+"-error");Patch.state=455; Run(-1);
   Assert(Enabled("restore")&&!Enabled("apply")&&!ui.Enabled&&!motion.Enabled,"Recovery not armed");
-  Run(3);Assert(Patch.writes==3&&Patch.state==155,"Recovery must be restore-only");
+  Run(3);Assert(Patch.writes==3&&Patch.state==455,"Recovery must be restore-only");
   Capture(tag+"-restore");
 #if TEST
-  permit=false;Run(0);Assert(Patch.writes==3&&Patch.state==155,"Clicked no, game modified");
+  permit=false;Run(0);Assert(Patch.writes==3&&Patch.state==455,"Clicked no, game modified");
   permit=true;Run(0);Assert(Patch.writes==4&&Patch.state==0,"Recovery failed");
   Patch.state=3; Run(-1); Run(0);Assert(Patch.writes==5&&Patch.state==0,"Ordinary restore failed");
   Patch.state=2;Run(-1);Patch.state=1;Run(0);Assert(Patch.writes==5&&Patch.state==1,"Stale verification");
@@ -170,7 +174,7 @@ foreach(bool zh in new bool[]{true,false}){
   for(int i=1;i<=107;i++)if(Mode.Valid(i)){
      Patch.state=Mode.Legacy+i;Run(-1);
      Assert((int)Call("get_Choice")==i&&Enabled("apply")&&Enabled("restore")&&effects.Checked==(i>=12),"previous selections "+i);
-     Assert(((string)Call("StateText")).Contains("1.2.3 RC4"),"upgrade hint "+i);
+     Assert(((string)Call("StateText")).Contains("1.2.3 RC5")&&!ground.Checked,"upgrade hint and default "+i);
      if(i==3||i==67||i==75||i==87||i==95){
         Capture(tag+"-upgrade-"+i);
         int writes=Patch.writes;Run(i);
@@ -181,10 +185,19 @@ foreach(bool zh in new bool[]{true,false}){
   Patch.state=Mode.Legacy+3;Run(-1);Patch.state=3;int beforeUpgrade=Patch.writes;Run(3);
   Assert(Patch.writes==beforeUpgrade&&!Enabled("apply")&&!Enabled("restore"),"stale upgrade");
 #endif
-  for(int i=0;i<=107;i++)if(Mode.Valid(i)){
+  for(int i=0;i<=207;i++)if(Mode.Valid(i)){
      Patch.state=i;Run(-1);
-     Assert((int)Call("get_Choice")==i&&!Enabled("apply")&&effects.Checked==(i>=12),"roundtrip "+i);
+     Assert((int)Call("get_Choice")==i&&!Enabled("apply")&&effects.Checked==Mode.Friendly(i)&&ground.Checked==(i>=108),"roundtrip "+i);
   }
+  Assert(ground.Checked&&!effects.Checked,"Ground-only restored");
+  effects.Checked=true;Click(levels[0]);Click(levels[6]);Run(183);
+  Assert(ground.Checked&&effects.Checked&&(int)Call("get_Choice")==183&&!Enabled("apply"),"Ground plus 10/25");
+  Capture(tag+"-ground");
+  ground.Checked=false;Assert((int)Call("get_Choice")==87,"Disable ground only");
+  Run(87);Run(-1);Assert(!ground.Checked&&effects.Checked&&!Enabled("apply"),"Ground default restored");
+  ground.Checked=true;effects.Checked=false;Run(207);Run(-1);
+  Assert(ground.Checked&&!effects.Checked&&(int)Call("get_Choice")==207&&!Enabled("apply"),"Disable effects only");
+  Patch.state=91;Run(-1);
   Capture(tag+"-all");Run(12);
   Assert(Patch.state==12&&effects.Checked&&!ui.Checked&&!motion.Checked,"FX-only");
   permit=false;Run(-99);Assert(!Comfort.on,"preset no");

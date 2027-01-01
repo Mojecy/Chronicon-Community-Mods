@@ -7,7 +7,7 @@ def cli(app,root,mode,*args,fail=False):
     assert p.returncode==int(fail),(args,p.returncode,p.stdout,p.stderr)
     if p.stdout and not fail:assert p.stdout.startswith(f'OK {mode} '.encode()),(mode,p.stdout)
 def test_fx(sandbox,src,app):
-    assert len(FX)==96 and len(set(FX))==96
+    assert len(FX)==196 and len(set(FX))==196
     game=sandbox/'Chronicon'
     game.mkdir()
     files=[game/'Chronicon.exe',game/'data.win']
@@ -23,6 +23,7 @@ def test_fx(sandbox,src,app):
     cli(APP,game,0,'--fx','both','5','10',fail=True)
     cli(APP,game,0,'--fx','both','10','15',fail=True)
     cli(APP,game,0,'--fx','invalid','75','25',fail=True)
+    cli(APP,game,0,'--fx','both','10','25','--unknown',fail=True)
     assert hashes()==original and not backup.exists()
     if app!=APP:
         cli(APP,game,0,'--both',fail=True)
@@ -34,9 +35,11 @@ def test_fx(sandbox,src,app):
     for b,p,s,mode in [(3,50,25,67),(3,100,25,59),(3,25,100,23),(3,100,100,3),
                        (0,75,25,60),(1,50,50,49),(2,25,25,70),(3,25,25,71),
                        (0,10,100,72),(1,100,10,93),(2,10,25,86),(3,25,10,107),
-                       (3,10,25,87),(3,10,10,91),(3,10,100,75)]:
+                       (3,10,25,87),(3,10,10,91),(3,10,100,75),
+                       (0,100,100,204),(1,100,100,205),(2,100,100,206),(3,100,100,207),
+                       (0,75,100,108),(3,25,10,203),(3,10,25,183),(3,10,25,87)]:
         kind=['original','motion','ui','both'][b]
-        cli(app,game,mode,'--fx',kind,str(p),str(s))
+        cli(app,game,mode,'--fx',kind,str(p),str(s),*(['--ground-light'] if mode>=108 else []))
         assert hashes()==[FX[mode-12] if mode>=12 else HASHES[b],HASHES[4+int(b>=2)]]
         assert dates==[(backup/(f.name+'.original')).stat().st_mtime_ns for f in files]
         cli(APP,game,mode,'--check')

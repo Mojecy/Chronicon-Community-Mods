@@ -5,8 +5,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Chronicon Community Mods")]
 [assembly: AssemblyDescription("Friendly combat effects, high refresh and Simplified Chinese UI for Steam build 27687625")]
 [assembly: AssemblyProduct("Chronicon Community Mods")]
-[assembly: AssemblyVersion("1.2.3.4")]
-[assembly: AssemblyInformationalVersion("1.2.3-rc4")]
+[assembly: AssemblyVersion("1.2.3.5")]
+[assembly: AssemblyInformationalVersion("1.2.3-rc5")]
 
 namespace ChroniconCommunity
 {
@@ -33,15 +33,16 @@ namespace ChroniconCommunity
             }
             try {
                 string[] actions={"--restore","--motion","--ui","--both"};
-                bool fx=args.Length==5 && args[0]=="--fx";
-                if(fx)args=new[]{args[1],args[4],args[2],args[3]};
+                bool ground=args.Length==6 && args[4]=="--ground-light";
+                bool fx=(args.Length==5 || ground) && args[0]=="--fx";
+                if(fx)args=new[]{args[1],args[args.Length-1],args[2],args[3]};
                 if(args.Length!=(fx?4:2) || String.IsNullOrWhiteSpace(args[1]) ||
                   (fx && args[0]!="original" && args[0]!="motion" && args[0]!="ui" && args[0]!="both") ||
                   (!fx &&
                   (args[0]!="--check" && Array.IndexOf(actions,args[0])<0)))
-                    throw new ArgumentException("ChroniconMods.exe --check|--restore|--motion|--ui|--both \"game directory\"\r\n--fx original|motion|ui|both PLAYER_PCT SUMMON_PCT \"game directory\"\r\nEach percentage must be 10, 25, 50, 75 or 100.");
+                    throw new ArgumentException("ChroniconMods.exe --check|--restore|--motion|--ui|--both \"game directory\"\r\n--fx original|motion|ui|both PLAYER_PCT SUMMON_PCT [--ground-light] \"game directory\"\r\nEach percentage must be 10, 25, 50, 75 or 100.");
                 int mode=Array.IndexOf(actions,args[0]);
-                if(fx)mode=Mode.Make(Array.IndexOf(new[]{"original","motion","ui","both"},args[0]),Int32.Parse(args[2]),Int32.Parse(args[3]));
+                if(fx)mode=Mode.Make(Array.IndexOf(new[]{"original","motion","ui","both"},args[0]),Int32.Parse(args[2]),Int32.Parse(args[3]),ground);
                 if(mode>=0)Patch.Apply(args[1],mode);
                 int result=Patch.Check(args[1]);
                 if(mode>=0&&mode!=result)throw new InvalidOperationException("Result verification failed.");

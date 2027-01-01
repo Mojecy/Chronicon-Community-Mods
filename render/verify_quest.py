@@ -13,13 +13,13 @@ from unicorn.x86_const import *
 if not __debug__: raise RuntimeError('Assertions required')
 here=Path(__file__).resolve().parent
 Q=0x19f7300
-# Expected files with just the quest fix reverted. RC4 changes the FX
+# Expected files with just the quest fix reverted. RC5 changes the FX
 # templates independently, so also compare the restored script with RC2.
 oldhash={
  'UI':'efbfe0903a4ad0904df0fadff02d9f72cb4c1da5acfd77c8dbc63772e79703fa',
  '':'d9a4829f6cbf408f4f076792ce57fa14656c8199747854dda0777dc23d081259',
- 'Fx2':'a6c2d54f11b3eb1222274abc1a1a247a37f19412dcf9961cd2d25b44302fbad9',
- 'Fx3':'233bb6fc03edaa2a3e0b3ba0c51d68b77586918c4716630ba99b4086f827a559'}
+ 'Fx2':'53e224c649c8bb845eb73b8355eabcdf2da5279e90f80304cc2bf392712d5b3d',
+ 'Fx3':'d248c614bf53061e8413990982dbf7e5c3a1602efcf028d11c75d31180b05f95'}
 def exercise(raw,old):
     pe=pefile.PE(data=raw,fast_load=True)
     base=pe.OPTIONAL_HEADER.ImageBase
@@ -127,6 +127,7 @@ for suffix,original in oldhash.items():
     assert sha256(raw).hexdigest()==meta['hash']
     old=bytearray(raw)
     off=pefile.PE(data=raw,fast_load=True).get_offset_from_rva(Q)
+    assert sha256(raw[off:off+0x2c6f]).hexdigest()=='5d74d2159da3646588729897d445d0044f1956d0eb1b389ddee747a3ddc3367b'
     old[off+0x13f3:off+0x13fb]=bytes.fromhex('84db0f8499020000')
     old[off+0x1531:off+0x1539]=bytes.fromhex('c74424604a000000')
     assert sha256(old).hexdigest()==original

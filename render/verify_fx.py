@@ -9,7 +9,8 @@ from unicorn.x86_const import *
 import pefile
 from fx_sites import EXTENDED
 from particle_sites import sites,TARGETS,PLAYER
-from protected_fx import PROTECTED
+from protected_fx import PROTECTED,verify_protected
+from fx5_sites import CALLS5 as v5_sites,STEP5
 if not __debug__:raise RuntimeError('Assertions required')
 catalog=re.findall('[0-9a-f]{64}',(here.parent/'installer/FxCatalog.cs').read_text())
 B=0x190000000
@@ -22,18 +23,17 @@ def test(basic):
     pos=raw.index(b'CHRVFX12')+8
     pairs=[(p,s) for s in (100,75,50,25) for p in (100,75,50,25) if (p,s)!=(100,100)]
     pairs+=[(10,s) for s in (100,75,50,25,10)]+[(p,10) for p in (100,75,50,25)]
-    assert len(set(pairs))==24 and len(set(catalog))==96
-    for j,pair in enumerate(pairs):
-        raw[pos:pos+2]=bytes(pair)
+    assert len(set(pairs))==24 and len(set(catalog))==196
+    for j,pair in enumerate(pairs+pairs+[(100,100)]):
+        raw[pos:pos+3]=bytes((*pair,0xaa if j<24 else 0xab))
         assert hashlib.sha256(raw).hexdigest()==catalog[4*j+basic]
-    raw[pos:pos+2]=bytes([50,25])
+    raw[pos:pos+3]=bytes([50,25,0xaa])
     pe=pefile.PE(data=bytes(raw),fast_load=True)
-    for r,n,digest,name in PROTECTED:
-        assert hashlib.sha256(pe.get_data(r,n)).hexdigest()==digest,name
+    verify_protected(pe,meta)
     # For the FX-only build prove that every difference in original code
     # lies at one of the named rendering or particle calls.
     if not basic:
-        allowed=set(EXTENDED)|{r for r,*_ in sites()}|{0x28fd565,0x8df4e9,0x10149ee,0x1013ffb,0x2a8530d}
+        allowed=set(v5_sites)|set(EXTENDED)|{r for r,*_ in sites()}|{0x28fd565,0x8df4e9,0x10149ee,0x1013ffb,0x2a8530d}
         text=next(s for s in pe.sections if s.Name.rstrip(b'\x00')==b'.text')
         changes=[(off,size) for off,size in meta['edits'] if text.PointerToRawData<=off<text.PointerToRawData+text.SizeOfRawData]
         assert all(size==5 for off,size in changes)
@@ -54,6 +54,7 @@ def test(basic):
     assert all(dest(r)==va('fxSprite') for r in EXTENDED)
     assert dest(0x2a8530d)==va('fxRainScene')
     assert read(B+0x3a64408,'Q')==pe.OPTIONAL_HEADER.ImageBase+meta['symbols']['fxRainDraw']
+    assert read(B+STEP5,'Q')==pe.OPTIONAL_HEADER.ImageBase+meta['symbols']['v5BeginStep']
     assert dest(0x28fd565)==va('fxSelf') and dest(0x8df4e9)==va('fxExplosion')
     for r in (0x10149ee,0x1013ffb):assert dest(r)==va('fxLamp')
     for r in (0x101362b,0x1012c5a):
@@ -187,6 +188,9 @@ def test(basic):
         shot(k,17,100000,12,struct.unpack('f',struct.pack('f',.05))[0]);light(0x474747)
         shot(k,21,100000,12,.5);light(0xffffff)
         shot(k,17,123456,12,.5);light(0xffffff)
+    for name in ['templar5','density5','ground5']:
+        path=here.parent/'tests'/(name+'.py')
+        exec(compile(path.read_text(encoding='utf-8'),str(path),'exec'),dict(globals(),**locals()))
     print('PASS relocated x64 FX',basic,len(EXTENDED),'sprite sites,',len(all_sites),'emissions,',
-          len(PROTECTED),'protected functions, 24 hashes, lamp, ownership and hostile paths')
+          len(PROTECTED),'protected ranges (1 exact adapter), 49 hashes, lamp, ownership and hostile paths')
 for basic in range(4):test(basic)

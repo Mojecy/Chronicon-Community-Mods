@@ -56,12 +56,11 @@ class Runner:
             self.pos = self.data.index(b'CHRVFX12') + 8
             digest_list = render.parent / 'installer' / 'FxCatalog.cs'
             self.catalog = re.findall('[0-9a-f]{64}', digest_list.read_text('ascii'))
-            assert len(self.catalog) == len(set(self.catalog)) == 96
+            assert len(self.catalog) == len(set(self.catalog)) == 196
         pe = pefile.PE(data=bytes(self.data), fast_load=True)
         assert pe.OPTIONAL_HEADER.ImageBase == B
-        from protected_fx import PROTECTED
-        for rva, size, digest, name in PROTECTED:
-            assert hashlib.sha256(pe.get_data(rva, size)).hexdigest() == digest, name
+        from protected_fx import verify_protected
+        verify_protected(pe,meta if basic is not None else None)
         m = self.m = Uc(UC_ARCH_X86, UC_MODE_64)
         m.mem_map(B, pe.OPTIONAL_HEADER.SizeOfImage)
         m.mem_map(0x100000, 0x200000)

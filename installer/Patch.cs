@@ -117,6 +117,8 @@ namespace ChroniconCommunity
             if(i>=0)return i;
             i=Array.IndexOf(FxCatalog.Exe,digest);
             if(i>=0)return 12+i;
+            i=Array.IndexOf(Rc123R4Catalog.Exe,digest);
+            if(i>=0)return Mode.Legacy+12+i;
             i=Array.IndexOf(Rc123R3Catalog.Exe,digest);
             if(i>=0)return Mode.Legacy+12+i;
             i=Array.IndexOf(Rc123R2Catalog.Basic,digest);
@@ -256,12 +258,13 @@ namespace ChroniconCommunity
                         // Only tune the local staging copy. Verify its complete hash before replacement.
                         using(var f=new FileStream(tmp[i],FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
                             int pos=FxCatalog.Position[mode&3];
-                            if(pos<=0 || pos+2>f.Length)throw new InvalidDataException();
+                            if(pos<=0 || pos+4>f.Length)throw new InvalidDataException();
                             f.Position=pos;
-                            if(f.ReadByte()!=100 || f.ReadByte()!=100)throw new InvalidDataException();
+                            if(f.ReadByte()!=100 || f.ReadByte()!=100 || f.ReadByte()!=0xaa || f.ReadByte()!=0x55)throw new InvalidDataException();
                             f.Position=pos;
                             f.WriteByte((byte)Mode.Player(mode));
                             f.WriteByte((byte)Mode.Summon(mode));
+                            f.WriteByte((byte)(Mode.Ground(mode)?0xab:0xaa));
                             f.Flush(true);
                         }
                     }

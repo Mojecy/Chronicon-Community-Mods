@@ -1,5 +1,14 @@
 """Reference ranges on stock 1.63.2 build 27687625. Verify target circles,
 warnings, representative hostile spells and shared constructors byte-for-byte."""
+import struct,hashlib
+def verify_protected(pe,meta=None):
+    for r,n,h,name in PROTECTED:
+        blob=bytearray(pe.get_data(r,n))
+        if name=='buffLoop' and meta is not None:
+            i=0x596bd4-r
+            assert blob[i:i+5]==struct.pack('<Bi',232,meta['symbols']['v5Particles']-0x596bd9)
+            blob[i:i+5]=bytes.fromhex('e8279a3202')
+        assert hashlib.sha256(blob).hexdigest()==h,name
 PROTECTED=(
     (0x1c4fee0,0x42b,"c7652eecd90bf3c723802d04bb5617d28a082d3a52bdabf6fd506d864a14d127","spellCreateTargetCircle"),
     (0x1c531f0,0x9a5,"8aab46a02f0d588ab77b42727482172c8f847adc10342091ec6448e3a6c4abdc","spellDrawTargetCircle"),

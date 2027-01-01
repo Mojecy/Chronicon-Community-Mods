@@ -1,4 +1,4 @@
-"""Use pristine EXE, pristine data.win, then a 1.0 app or unpacked 1.2, 1.2.1, 1.2.2 RC1 or 1.2.3 RC1 / RC2 / RC3 DevKit."""
+"""Use pristine EXE, pristine data.win, then a 1.0 app or unpacked 1.2, 1.2.1, 1.2.2 RC1 or 1.2.3 RC1 through RC4 DevKit."""
 import re,sys,shutil,tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -18,6 +18,7 @@ def prior_hashes(root):
         (manifest('Rc123R2Catalog')[3],manifest('Rc123FxCatalog'),'fc1584e618c6cd44249935c5e817331835c627065a7bed6c4503e12b6764d0a7'),
         (manifest('Rc123R2Catalog')[3],manifest('Rc123R2Catalog')[4:],'ca298396f9cbf0756c63603401a2a0ad61449674537440140fad40900ed03249'),
         (t.HASHES[3],manifest('Rc123R3Catalog'),'ff4c1b6c4255f2a5a985fcc93a2c36a4a63e85b921a825cf6feaddddbc369643'),
+        (t.HASHES[3],manifest('Rc123R4Catalog'),'56fc1b56ce4887ee519cbec65e6cc28d74fa3128bf1ea97528d84f625b7b5ad6'),
     ]
     previous=Path(root)/'installer/FxCatalog.cs'
     if not previous.exists():return variants[0] # Also support an original 1.2 pieces-only fixture.

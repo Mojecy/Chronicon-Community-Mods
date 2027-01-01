@@ -18,14 +18,14 @@ static const FxSite *fxSite(const void *caller,int argc){
     return NULL;
 }
 static unsigned fxEmission(const FxSite *site,const void *p){
-    if(!site)return 100;
+    if(!site)return 0;
     /* Only dedicated player procs (verified by the direct call chain).
        'self' can be the marked target for these, not the caster. */
-    if(!site->object)return fxPct(1);
-    if(!fxoLive(p) || fxoWord(p,0xb8)!=site->object)return 100;
+    if(!site->object)return 1;
+    if(!fxoLive(p) || fxoWord(p,0xb8)!=site->object)return 0;
     unsigned owner=fxOwner(p);
     if(owner==1 && fxKinds[site->object]==2)owner=2;
-    return fxPct(owner);
+    return owner;
 }
 #define FX_CALL_SITE() fxSite(__builtin_return_address(0),count)
 #define FX_ARGS void *p,void *other,UiValue *out,int count,UiValue **argv
@@ -38,11 +38,12 @@ extern UiValue *fxGameSimple(FX_ARGS);
    No sampling, particle thinning, extra draws or changes to shared types. */
 UiValue *fxNova(FX_ARGS){
     UiValue *args[9], tint;
-    unsigned pct=fxEmission(FX_CALL_SITE(),p);
+    unsigned channel=fxEmission(FX_CALL_SITE(),p),pct=fxPct(channel);
     if(pct<100 && count==8 && argv){
         for(int i=0;i<8;i++)args[i]=argv[i];
         tint.flags=tint.kind=0;
         tint.real=(double)(((255*pct+50)/100)*0x010101u);
+        v5Tint(&tint,argv+2,V5_RING,channel,pct);
         args[8]=&tint;
         return fxGameColour(p,other,out,9,args);
     }
@@ -51,9 +52,10 @@ UiValue *fxNova(FX_ARGS){
 #define FX_TINTED(name,original,n) \
 UiValue *name(FX_ARGS){ \
     UiValue *args[n], tint; \
-    unsigned pct=fxEmission(FX_CALL_SITE(),p); \
+    unsigned channel=fxEmission(FX_CALL_SITE(),p),pct=fxPct(channel); \
     if(pct<100 && count==n && argv && fxColour(argv[n-1],&tint,pct)){ \
         for(int i=0;i<n-1;i++)args[i]=argv[i]; \
+        v5Tint(&tint,argv+2,V5_RING,channel,pct); \
         args[n-1]=&tint; \
         argv=args; \
     } \
@@ -70,7 +72,7 @@ FX_TINTED(fxRingColour,fxGameColour,9)
 UiValue *fxTrail(void *p,void *other,UiValue *out,int count,unsigned fn,UiValue **argv){
     UiValue *args[6], src,tint;
     const FxSite *site=FX_CALL_SITE();
-    unsigned pct=fxEmission(site,p);
+    unsigned channel=fxEmission(site,p),pct=fxPct(channel);
     if(argv && pct<100 && fn<0x7fffffffu){
         unsigned color=fxoWord(image(),0x3a12ec8),colour=fxoWord(image(),0x3a18f98);
         unsigned plain=fxoWord(image(),0x3a1d5b8);
@@ -80,6 +82,7 @@ UiValue *fxTrail(void *p,void *other,UiValue *out,int count,unsigned fn,UiValue 
         if((add || (count==6 && (fn==color || fn==colour) && fn!=plain)) &&
            fxColour(add?&src:argv[4],&tint,pct)){
             for(int i=0;i<4;i++)args[i]=argv[i];
+            v5Tint(&tint,argv+1,V5_WAKE,channel,pct);
             args[4]=&tint;
             args[5]=argv[count-1];
             if(add)fn=colour;

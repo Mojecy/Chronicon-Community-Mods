@@ -1,16 +1,24 @@
 # Chronicon Community Mods
 
-[**Download v1.2.3 RC4**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-Mods-1.2.3-rc4.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc4) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
+[**Download v1.2.3 RC5**](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip) · [4K screenshots](#4k-screenshots) · [Release notes](https://github.com/Mojecy/Chronicon-Community-Mods/releases/tag/v1.2.3-rc5) · [简体中文](../README.md) · [Report an issue](https://github.com/Mojecy/Chronicon-Community-Mods/issues)
 
 Choose high refresh rate, Simplified Chinese UI and combat effect dimming independently. This unofficial release candidate requires [Chronicon on Steam](https://store.steampowered.com/app/375480/) for **Windows x64, version 1.63.2, build 27687625**.
 
-## v1.2.3 RC4 test build · Hellfire
+## v1.2.3 RC5 test build · Templar effects in crowds
+
+- **Holy Fire and Provoke** now dim the aura, periodic sparks, shrinking ring and pull tethers. RC5 also covers selected friendly ground particles and spell lights.
+- **Dynamic dimming** applies at **10% and 25%** for Player and Summons. Selected bursts, trails, tethers and spell lights dim further when they overlap. Choose **50% or higher** for a fixed level.
+- **Dim overlapping enemy ground glow** is independent and **off by default**. When two verified enemy lava pools overlap and their warnings are active, only the secondary halo of the second pool drops to half opacity. Single pools, the first pool, all main layers, attack warnings and other hostile ground effects stay unchanged.
+
+To upgrade from RC4, close the game, keep your original backup, open the RC5 installer and confirm your settings. Select **Apply changes** if prompted. [Offline tests](../TESTS.md) covered all 200 combinations, repeated bursts and overlapping lava. Visibility and frame rates still need testing in live combat.
+
+![RC5 installer with Player and Summons levels and an independent enemy ground glow switch](installer-en.png)
+
+## v1.2.3 RC4 · Hellfire
 
 RC4 dims fireballs, trails, lights and impact flashes from the Hellfire enchantment using the Player setting. Verified summon casts follow Summons.
 
-Try **Player 10%** and leave Summons unchanged. At 10% and 25%, the game draws fewer overlapping fireballs and impact flashes in each small area. Select 50% or higher to keep every trajectory. Hostile and unidentified effects keep their original settings. [Offline checks](../TESTS.md) cover mixed casts. In-game frame rates still need testing.
-
-To upgrade from RC3 with the RC4 test package, close the game, keep the original backup, open the new installer and confirm the settings before selecting **Apply changes**.
+Try **Player 10%** and leave Summons unchanged. At 10% and 25%, the game draws fewer overlapping fireballs and impact flashes in each small area. Select 50% or higher to keep every trajectory. Hostile and unidentified Hellfire casts keep their original settings. [Offline checks](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc4/TESTS.md) cover mixed casts. In-game frame rates still need testing.
 
 ## v1.2.3 RC3 fixes clipped quest titles
 
@@ -18,35 +26,33 @@ Upgrading from RC2 to RC3 changes game files only when the Simplified Chinese UI
 
 After the sailing quest, the tracker could cut off the title of “又回来了” when the current step had no objective text. RC3 reserves space for the full title even when it appears alone. Quest progress stays the same.
 
-The [offline checks](../TESTS.md) covered 105 titles and 199 objectives, including five blank entries. The fix still needs confirmation in a live playthrough.
-
-![Installer showing Player 10% and Summons 100%](installer-en.png)
+The [offline checks](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc3/TESTS.md) covered 105 titles and 199 objectives, including five blank entries. The fix still needs confirmation in a live playthrough.
 
 ## Install
 
-1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-Mods-1.2.3-rc4.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
+1. Close the game and wait for Steam to finish updating. Download the [player ZIP](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-Mods-1.2.3-rc5.zip). The installer is unsigned. Compare the archive with the [published SHA-256](release-sha256.txt) before running it.
 2. Extract the archive and run `ChroniconMods.exe`. Check the detected game folder. If necessary, select the folder containing `Chronicon.exe` and `data.win`.
-3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC3 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
+3. Choose your components and select **Apply changes**. Users of community versions 1.0 through 1.2.3 RC4 can keep their original backups and current selections. Wait for verification, then launch from Steam. Restore the originals first if another mod edits the same files.
 
 ## Combat effects
 
-**Playing a Templar? Try Player 10%, then 25% on the same map.** Keep Summons at your usual level and leave the Comfort preset off for both runs. In a pack of enemies, can you see ground warnings through repeated novas? Can you still follow the hammers?
+**Playing a Templar? Start with Player 10% and Summons 25%.** Leave the ground glow switch and Comfort preset off. Test Provoke and Holy Fire first, then add hammers, Judgment and Hellfire. On the same map, change only Player to 25% and compare warning visibility and hammer trails. Finally, keep both levels fixed and toggle ground glow separately on overlapping enemy lava pools.
 
 - The 10% setting is available for both Player and Summons. Dimming covers more holy bolts, hammer trails, holy novas, Expulsion and Judgment bursts. RC2 fixes intermittent flashes at full brightness in both Expulsion rings.
 - Dimming also covers selected effects, including firestorms, axe novas and laser drone shots. [Effect coverage](../FX-COVERAGE.md)
 - All 64 Expulsion cases passed [RC2 offline testing](https://github.com/Mojecy/Chronicon-Community-Mods/blob/v1.2.3-rc2/TESTS.md). The 18 enemy, warning and shared functions checked matched the original byte for byte. We still need in-game feedback on how overlapping effects and bloom affect visibility.
 
-Player and Summons each offer **10%, 25%, 50%, 75% and 100%**. Lower values dim more. Try **Player 100% / Summons 25%** to keep your shots visible while reducing drone flashes. Set both to 100% to disable dimming.
+Player and Summons each offer **10%, 25%, 50%, 75% and 100%**. Lower values dim more. Try **Player 100% / Summons 25%** to keep your shots visible while reducing drone flashes. Set both to 100% to disable friendly dimming. The ground glow switch stays independent.
 
 The selected level scales sprite opacity or additive particle color on supported friendly effects. Spell lights retain some ground illumination. Multiple effects can still add up in a crowd. Some drone barrels share a layer with muzzle flashes and will dim together.
 
-Enemy warnings and unknown sources retain their original settings. **If enemy warnings or projectiles look dimmer**, disable combat effects dimming, click **Apply changes**, then [report the map, enemy, skills, both levels and Comfort preset status](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new).
+Enemy warnings and unknown sources retain their original settings. **If enemy warnings or projectiles look dimmer**, close the game, disable both **Combat effects** and **Dim overlapping enemy ground glow**, click **Apply changes**, then [report the map, enemy, skills, both levels and the states of the ground glow switch and Comfort preset](https://github.com/Mojecy/Chronicon-Community-Mods/issues/new).
 
 The optional **Comfort preset** changes global flash, shake, bloom and heat effects. Leave it off for selective dimming alone.
 
 ## High refresh rate
 
-RC4 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
+RC5 keeps the v1.2.2 RC1 fix for character ghosting in areas with heat distortion. The earlier in-game retest confirmed the fix with heat distortion enabled.
 
 Use a **120–240 Hz** display mode with **VSync enabled** and a single viewport. This requires Direct3D 11 feature level 11.0. The renderer interpolates camera movement, supported characters and world labels between 60 game updates per second. Sprite animations retain their original poses. Loss of focus, split screen, disabled VSync and unsupported refresh rates return to native presentation.
 
@@ -116,4 +122,4 @@ Exit the game and click **Restore original** before uninstalling or updating the
 
 The repository contains installer and renderer sources, tests and prebuilt deltas. The complete UI and font authoring pipeline is not included.
 
-[RC4 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc4/Chronicon-Community-DevKit-1.2.3-rc4.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)
+[RC5 developer kit](https://github.com/Mojecy/Chronicon-Community-Mods/releases/download/v1.2.3-rc5/Chronicon-Community-DevKit-1.2.3-rc5.zip) · [Full instructions](../README-en.txt) · [Build](../BUILD.md) · [Tests](../TESTS.md) · [Font notices](../FONT-NOTICES.txt)
